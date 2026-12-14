@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Clearout Snap — Vinted AU &amp; FB Marketplace Listing Helper</title>
+  <meta name="description" content="Snap household items and clothing, crop photos to 4:5 JPEGs, generate Vinted Australia and Facebook Marketplace listings, and save straight to your iPhone Camera Roll." />
+  <meta name="theme-color" content="#111111" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Clearout" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAADpUlEQVR42u3dS3ajMBRF0UjLE8DzHyMMwWlVL2VjW4Cku3e3UlkJeUcP8v35AQAAAACYWhnpjV2W5eFDNoZt24oADDudR1EMPckxFINPcgjF4JMcQjH4JIdQDD7JIVTDT4/Ompdi8EneBtXwk7wNquEnOYJq+EmOoBp+kiOohp/kCKrhJzmCavhJjqAafpIjqIaf5Aiqy0eyekV10MsWqIaf5AjcAuEWyOlP6hawAbABnP6kbgEbABvA6U/qFrABsAGc/qRuARsAGwAE4PaHwNug24zv9LquzV/n/X53HQa9DjEBHPEB5+9rPEsIngHwDOD0J/V61xkegA2/6/7pHLsFwi0QCAAEAAKAGLekd3a2r2Ie+f6mfGbNBsAtEAgABAACAAGAAEAAIAAQAAgABAACgOGVZ//ol2Ixi23big0AAgABgABAAAgABAACAAGAAEAAIAAQAAgABAATubkE59rzW5fTfou1AAz+ny8rBAFEDb4QBGDwheAh2PCf+3oFwDBDKgIBxA6/CDwDTDH8z+7l976edV09EwhgLHsG9t/LOOXdAk11+r97Wu95eZEIYJqTv+X/QwDdnP7fDvGr/28LCGC6k98mEMA09/5Jb4cAOOzUtgUEAAIAAYAAQAAgABBAZ1p/bt7n+gXQnV4+N+9rBAKYegs4/QUw7Bb4dniP/mY7AdDtJnDyC2CaZ4F3h9lvkDuHH4m8YBO0+Jlg2ijP/nFZlodL1Octi9P/Pdu2FbdAkwyl4fcMEBuB4RdAbASG30PwcBG0eC4w+AKIDMHgCyAyBIMvAM8HeAgGAYAAQAAgABAACAAEAAIAAYAAQAAgABAAvDDNt0Pv/YET347sWtoAIAAQAAIAAYAAQAAgABAACAAEAAIAAYAAYBZxvx360z9YMeK3/vqLkzYACAAEAAIAAcC+AP735+V75IfdXe9P5tgGINpUXwdo+cepydi01QeJ5Ov68h5/WZaHDz0j++oZYKQHYXh3fj0EE00ACMBtEIm3PzYANkDLmmCk098GwAY4oioY4fS3AbABjqwLej79bQBsgDMqgx5P/682gAgYffjdAuEW6IrqoIfTv8kGEAGjDn+zWyARMOLwN30GEAGjDX/zh2ARMNLwNw9ABIw0/IcEIAJGGf7DAhABo8xTHfGNxvC3ctqA+v1C9HiA1pneGQx/txvANqDHg/LSU1kIXH2H0MVtiRAM/lW6ui8XgsGPDkAMhl4AojDsAAAAANDUL685eIay76TwAAAAAElFTkSuQmCC" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #111111;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #111111;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-slate-100/70 min-h-[100dvh]">
+  <div class="max-w-[430px] mx-auto min-h-[100dvh] bg-slate-50 text-slate-900 flex flex-col shadow-[0_0_0_1px_rgba(15,23,42,0.06)]">
+
+    <!-- Sticky Minimalist Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[#111111] flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 3H5a2 2 0 0 0-2 2v2" />
+              <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base font-bold tracking-tight text-slate-900 leading-tight truncate">Clearout Snap</h1>
+            <p class="text-[11px] font-medium text-slate-500 leading-tight">Vinted AU &amp; FB Marketplace</p>
+          </div>
+        </div>
+
+        <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0" aria-label="Primary sections">
+          <button id="tab-snap" type="button"
+            class="min-h-[48px] px-3.5 rounded-lg text-sm font-semibold transition bg-[#111111] text-white">
+            Snap
+          </button>
+          <button id="tab-batch" type="button"
+            class="min-h-[48px] px-3.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5 tabular-nums">
+            <span>Batch</span>
+            <span id="batch-count-badge" class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800">0</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Scroll Area -->
+    <main class="flex-1 px-4 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] space-y-4">
+
+      <!-- API Key Not Configured Banner (shown when neither OPENROUTER_API_KEY nor DEEPSEEK_API_KEY is set) -->
+      <section id="api-banner" class="hidden rounded-2xl border border-amber-200 bg-amber-50/90 p-4 space-y-3" aria-live="polite">
+        <div class="flex items-start gap-2.5">
+          <svg class="w-5 h-5 text-amber-700 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <div class="text-sm text-amber-950 leading-snug">
+            <p class="font-semibold">Vision API key not added yet</p>
+            <p class="text-amber-900/90 mt-0.5">Add <code class="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">OPENROUTER_API_KEY</code> or <code class="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">DEEPSEEK_API_KEY</code> to <code class="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">.env</code> for live AI listings, or test the full 4:5 crop &amp; export flow right now.</p>
+          </div>
+        </div>
+        <button id="btn-try-demo" type="button"
+          class="w-full min-h-[48px] rounded-xl bg-white border border-amber-300 text-slate-900 text-sm font-semibold hover:bg-amber-100/50 active:scale-[0.985] transition">
+          Try Sample Item Photo
+        </button>
+      </section>
+
+      <!-- ================= SNAP VIEW ================= -->
+      <div id="view-snap" class="space-y-4">
+
+        <!-- Hidden file inputs for Camera & Camera Roll -->
+        <input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden" />
+        <input id="input-library" type="file" accept="image/*" class="hidden" />
+
+        <!-- Sub-state A: Capture Card -->
+        <section id="stage-capture" class="space-y-4">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-5">
+            <div class="space-y-1.5">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                4:5 Portrait · Phone-Ready
+              </span>
+              <h2 class="text-xl font-bold tracking-tight text-slate-900">Clear out in one tap</h2>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Snap an item, crop cleanly to 4:5, save the photo straight to your Camera Roll, and copy ready-to-paste Australian listings.
+              </p>
+            </div>
+
+            <div class="space-y-3">
+              <button id="btn-snap-camera" type="button"
+                class="w-full min-h-[56px] rounded-2xl bg-[#111111] text-white font-semibold text-base px-5 flex items-center justify-center gap-2.5 shadow-sm hover:bg-black active:scale-[0.985] transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                  <circle cx="12" cy="13" r="3" />
+                </svg>
+                <span>Snap Item Photo</span>
+              </button>
+
+              <button id="btn-pick-library" type="button"
+                class="w-full min-h-[50px] rounded-2xl bg-white border border-slate-300 text-slate-900 font-semibold text-base px-5 flex items-center justify-center gap-2.5 hover:bg-slate-50 active:scale-[0.985] transition">
+                <svg class="w-5 h-5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                </svg>
+                <span>Choose from Camera Roll</span>
+              </button>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <label for="input-suburb" class="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Your Pickup Suburb (optional)
+              </label>
+              <input id="input-suburb" type="text" autocomplete="postal-code"
+                placeholder="e.g. Marrickville NSW"
+                class="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 bg-slate-50/70 text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111111] focus:border-[#111111]" />
+              <p class="text-xs text-slate-500">Remembered on this phone and added automatically to Facebook Marketplace listings.</p>
+            </div>
+          </div>
+
+          <!-- Saved batch quick callout -->
+          <button id="capture-batch-summary" type="button"
+            class="hidden w-full min-h-[56px] rounded-2xl border border-slate-200 bg-white px-4 py-3 flex items-center justify-between gap-3 text-left shadow-sm hover:bg-slate-50 active:scale-[0.99] transition">
+            <div>
+              <p id="capture-batch-text" class="text-sm font-semibold text-slate-900">0 items saved</p>
+              <p class="text-xs text-slate-500">Stored safely on this phone even if you close Safari</p>
+            </div>
+            <span class="text-sm font-semibold text-[#111111] shrink-0">View Batch &rarr;</span>
+          </button>
+        </section>
+
+        <!-- Sub-state B: 4:5 Interactive Canvas Cropper -->
+        <section id="stage-crop" class="hidden space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <button id="btn-retake" type="button"
+              class="min-h-[48px] px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.985] transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5" />
+                <path d="m12 19-7-7 7-7" />
+              </svg>
+              <span>Retake</span>
+            </button>
+            <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200/80 text-slate-700">
+              4:5 Portrait Crop (1080&times;1350)
+            </span>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-3.5">
+            <!-- 4:5 Interactive Crop Stage -->
+            <div id="crop-stage" class="aspect-[4/5] w-full rounded-xl overflow-hidden bg-slate-900 relative select-none" style="touch-action: none;">
+              <canvas id="crop-canvas" width="1080" height="1350" class="w-full h-full block"></canvas>
+
+              <!-- Rule of thirds framing grid -->
+              <div id="crop-grid" class="pointer-events-none absolute inset-0 opacity-35 transition-opacity duration-150">
+                <div class="absolute inset-y-0 left-1/3 w-px bg-white/70"></div>
+                <div class="absolute inset-y-0 left-2/3 w-px bg-white/70"></div>
+                <div class="absolute inset-x-0 top-1/3 h-px bg-white/70"></div>
+                <div class="absolute inset-x-0 top-2/3 h-px bg-white/70"></div>
+              </div>
+
+              <div class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/65 backdrop-blur-sm text-white text-[11px] font-medium whitespace-nowrap">
+                Drag or pinch to frame
+              </div>
+            </div>
+
+            <!-- Zoom Slider -->
+            <div class="flex items-center gap-3 px-1">
+              <span class="text-xs font-semibold text-slate-600 shrink-0">Zoom</span>
+              <input id="crop-zoom" type="range" min="1" max="3" step="0.02" value="1"
+                aria-label="Zoom crop frame"
+                class="w-full min-h-[48px] bg-transparent cursor-pointer accent-[#111111]" />
+              <span id="crop-zoom-label" class="text-xs font-semibold text-slate-700 tabular-nums w-10 text-right shrink-0">1.0&times;</span>
+            </div>
+
+            <!-- Rotate & Reset Controls -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="btn-rotate" type="button"
+                class="min-h-[48px] rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.985] transition flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                  <path d="M21 3v5h-5" />
+                </svg>
+                <span>Rotate 90&deg;</span>
+              </button>
+              <button id="btn-reset-crop" type="button"
+                class="min-h-[48px] rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.985] transition">
+                Reset Frame
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional Hint + Generate CTA -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3.5">
+            <div class="space-y-1.5">
+              <label for="input-hint" class="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Optional Note for AI
+              </label>
+              <input id="input-hint" type="text"
+                placeholder="Brand, size, or flaw (e.g. Witchery sz 10, tiny mark)"
+                class="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 bg-slate-50/70 text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111111] focus:border-[#111111]" />
+            </div>
+
+            <button id="btn-generate" type="button"
+              class="w-full min-h-[54px] rounded-2xl bg-[#111111] text-white font-semibold text-base px-5 flex items-center justify-center gap-2.5 shadow-sm hover:bg-black active:scale-[0.985] transition disabled:opacity-60 disabled:cursor-not-allowed">
+              <span id="btn-generate-spinner" class="hidden w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              <span id="btn-generate-text">Generate Vinted &amp; FB Listings</span>
+            </button>
+
+            <!-- Fallback / Error Box -->
+            <div id="analyze-fallback" class="hidden rounded-xl border border-red-200 bg-red-50 p-3.5 space-y-2.5" aria-live="polite">
+              <p id="analyze-error-msg" class="text-sm text-red-900 font-medium leading-snug"></p>
+              <button id="btn-generate-demo" type="button"
+                class="hidden w-full min-h-[48px] rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-semibold hover:bg-slate-50 active:scale-[0.985] transition">
+                Preview with Sample AI Output
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sub-state C: Generated Listing Result Card -->
+        <section id="stage-result" class="hidden space-y-4">
+
+          <!-- Item Top Summary & Quick Actions -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3.5">
+            <div class="flex items-start gap-3.5">
+              <img id="result-thumb" src="" alt="Cropped 4:5 item photo"
+                class="w-20 aspect-[4/5] rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0" />
+              <div class="flex-1 min-w-0 space-y-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span id="result-price-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white tabular-nums">$24 AUD</span>
+                  <span id="result-demo-badge" class="hidden inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900">Sample preview</span>
+                </div>
+                <h2 id="result-item-name" class="text-base font-bold text-slate-900 leading-snug line-clamp-2">Item Name</h2>
+                <p id="result-model-meta" class="text-xs text-slate-500 truncate"></p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="btn-toggle-listed" type="button"
+                class="min-h-[48px] rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.985] transition flex items-center justify-center gap-1.5">
+                <span id="toggle-listed-label">Mark as Listed</span>
+              </button>
+              <button id="btn-snap-next" type="button"
+                class="min-h-[48px] rounded-xl bg-slate-100 text-sm font-semibold text-slate-900 hover:bg-slate-200/70 active:scale-[0.985] transition">
+                + Snap Next Item
+              </button>
+            </div>
+          </div>
+
+          <!-- iPhone Camera Roll Web Share Card -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2">
+            <button id="btn-save-photo" type="button"
+              class="w-full min-h-[52px] rounded-2xl bg-[#111111] text-white font-semibold text-base px-4 flex items-center justify-center gap-2.5 shadow-sm hover:bg-black active:scale-[0.985] transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                <polyline points="16 6 12 2 8 6" />
+                <line x1="12" y1="2" x2="12" y2="15" />
+              </svg>
+              <span>Save 4:5 Photo to Camera Roll</span>
+            </button>
+            <p class="text-xs text-center text-slate-500">
+              On iPhone: tap <strong class="font-semibold text-slate-700">&ldquo;Save Image&rdquo;</strong> in the share sheet that opens
+            </p>
+          </div>
+
+          <!-- Vinted AU vs Facebook Marketplace Switcher + Editable Copy -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-4">
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl" role="tablist" aria-label="Marketplace platform">
+              <button id="subtab-vinted" type="button" role="tab" aria-selected="true"
+                class="min-h-[48px] rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm">
+                Vinted Australia
+              </button>
+              <button id="subtab-facebook" type="button" role="tab" aria-selected="false"
+                class="min-h-[48px] rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+                FB Marketplace
+              </button>
+            </div>
+
+            <!-- Quick Reference Metadata Chips -->
+            <div id="result-chips" class="flex flex-wrap gap-2"></div>
+
+            <!-- Editable Price, Title, Description -->
+            <div class="space-y-3">
+              <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label for="field-price" class="block text-xs font-semibold text-slate-500 mb-1">Price ($ AUD)</label>
+                  <input id="field-price" type="number" inputmode="numeric" min="1" step="1"
+                    class="w-full min-h-[48px] px-3 rounded-xl border border-slate-300 bg-slate-50/70 text-base font-semibold text-slate-900 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111111]" />
+                </div>
+                <div class="col-span-2">
+                  <label for="field-title" class="block text-xs font-semibold text-slate-500 mb-1">Listing Title</label>
+                  <input id="field-title" type="text"
+                    class="w-full min-h-[48px] px-3 rounded-xl border border-slate-300 bg-slate-50/70 text-base text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111111]" />
+                </div>
+              </div>
+
+              <div>
+                <label for="field-description" class="block text-xs font-semibold text-slate-500 mb-1">Description</label>
+                <textarea id="field-description" rows="5"
+                  class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50/70 text-base text-slate-900 leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111111]"></textarea>
+              </div>
+            </div>
+
+            <!-- One-Tap Copy Buttons -->
+            <div class="space-y-2.5 pt-1">
+              <button id="btn-copy-all" type="button"
+                class="w-full min-h-[52px] rounded-2xl bg-[#111111] text-white font-semibold text-base px-4 flex items-center justify-center gap-2 hover:bg-black active:scale-[0.985] transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                </svg>
+                <span data-label="Copy Full Listing">Copy Full Listing</span>
+              </button>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="btn-copy-title" type="button"
+                  class="min-h-[48px] rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 hover:bg-slate-50 active:scale-[0.985] transition">
+                  <span data-label="Copy Title">Copy Title</span>
+                </button>
+                <button id="btn-copy-desc" type="button"
+                  class="min-h-[48px] rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 hover:bg-slate-50 active:scale-[0.985] transition">
+                  <span data-label="Copy Description">Copy Description</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= BATCH VIEW ================= -->
+      <section id="view-batch" class="hidden space-y-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Your Clearout Batch</h2>
+              <p id="batch-stats" class="text-sm text-slate-600 tabular-nums">0 items &middot; $0 AUD est.</p>
+            </div>
+            <button id="btn-batch-new" type="button"
+              class="min-h-[48px] px-4 rounded-xl bg-[#111111] text-white text-sm font-semibold hover:bg-black active:scale-[0.985] transition shrink-0">
+              + Snap Item
+            </button>
+          </div>
+
+          <div id="batch-actions" class="hidden grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+            <button id="btn-clear-listed" type="button"
+              class="min-h-[48px] rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.985] transition">
+              Clear Listed
+            </button>
+            <button id="btn-clear-all" type="button"
+              class="min-h-[48px] rounded-xl border border-red-200 bg-red-50/70 text-sm font-semibold text-red-700 hover:bg-red-100/70 active:scale-[0.985] transition">
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty Batch State -->
+        <div id="batch-empty" class="rounded-2xl border border-dashed border-slate-300 bg-white/80 p-8 text-center space-y-3">
+          <p class="text-base font-semibold text-slate-800">No items saved yet</p>
+          <p class="text-sm text-slate-500">Every photo you crop and analyse is stored privately in your browser so you never lose progress if you close Safari.</p>
+          <button id="btn-empty-snap" type="button"
+            class="min-h-[48px] px-6 rounded-xl bg-[#111111] text-white text-sm font-semibold hover:bg-black active:scale-[0.985] transition">
+            Snap Your First Item
+          </button>
+        </div>
+
+        <!-- Batch Items List -->
+        <div id="batch-list" class="space-y-3"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" role="status" aria-live="polite"
+    class="pointer-events-none fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#111111] text-white text-sm font-medium shadow-lg opacity-0 translate-y-2 transition-all duration-200 max-w-[90vw] truncate">
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const OUTPUT_W = 1080;
+      const OUTPUT_H = 1350;
+      const DB_NAME = "clearout_snap_db";
+      const DB_VERSION = 1;
+      const STORE_NAME = "listings";
+      const SUBURB_STORAGE_KEY = "clearout_snap_suburb";
+
+      const state = {
+        view: "snap",              // "snap" | "batch"
+        snapStage: "capture",      // "capture" | "crop" | "result"
+        platform: "vinted",        // "vinted" | "facebook"
+        apiConfigured: true,
+        activeId: null,
+        batch: [],
+        objectUrls: new Set(),
+        clearAllArmed: false,
+        clearAllTimer: null,
+        saveDebounce: null,
+        crop: {
+          img: null,
+          rotation: 0,
+          zoom: 1,
+          panX: 0,
+          panY: 0,
+          dragging: false,
+          dragStartX: 0,
+          dragStartY: 0,
+          dragOriginPanX: 0,
+          dragOriginPanY: 0,
+          pinching: false,
+          pinchStartDist: 0,
+          pinchStartZoom: 1,
+        },
+      };
+
+      // DOM elements
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        tabSnap: $("tab-snap"),
+        tabBatch: $("tab-batch"),
+        batchBadge: $("batch-count-badge"),
+        apiBanner: $("api-banner"),
+        btnTryDemo: $("btn-try-demo"),
+        viewSnap: $("view-snap"),
+        viewBatch: $("view-batch"),
+        stageCapture: $("stage-capture"),
+        stageCrop: $("stage-crop"),
+        stageResult: $("stage-result"),
+        inputCamera: $("input-camera"),
+        inputLibrary: $("input-library"),
+        btnSnapCamera: $("btn-snap-camera"),
+        btnPickLibrary: $("btn-pick-library"),
+        inputSuburb: $("input-suburb"),
+        captureBatchSummary: $("capture-batch-summary"),
+        captureBatchText: $("capture-batch-text"),
+        btnRetake: $("btn-retake"),
+        cropStage: $("crop-stage"),
+        cropCanvas: $("crop-canvas"),
+        cropGrid: $("crop-grid"),
+        cropZoom: $("crop-zoom"),
+        cropZoomLabel: $("crop-zoom-label"),
+        btnRotate: $("btn-rotate"),
+        btnResetCrop: $("btn-reset-crop"),
+        inputHint: $("input-hint"),
+        btnGenerate: $("btn-generate"),
+        btnGenerateSpinner: $("btn-generate-spinner"),
+        btnGenerateText: $("btn-generate-text"),
+        analyzeFallback: $("analyze-fallback"),
+        analyzeErrorMsg: $("analyze-error-msg"),
+        btnGenerateDemo: $("btn-generate-demo"),
+        resultThumb: $("result-thumb"),
+        resultPriceBadge: $("result-price-badge"),
+        resultDemoBadge: $("result-demo-badge"),
+        resultItemName: $("result-item-name"),
+        resultModelMeta: $("result-model-meta"),
+        btnToggleListed: $("btn-toggle-listed"),
+        toggleListedLabel: $("toggle-listed-label"),
+        btnSnapNext: $("btn-snap-next"),
+        btnSavePhoto: $("btn-save-photo"),
+        subtabVinted: $("subtab-vinted"),
+        subtabFacebook: $("subtab-facebook"),
+        resultChips: $("result-chips"),
+        fieldPrice: $("field-price"),
+        fieldTitle: $("field-title"),
+        fieldDescription: $("field-description"),
+        btnCopyAll: $("btn-copy-all"),
+        btnCopyTitle: $("btn-copy-title"),
+        btnCopyDesc: $("btn-copy-desc"),
+        batchStats: $("batch-stats"),
+        btnBatchNew: $("btn-batch-new"),
+        batchActions: $("batch-actions"),
+        btnClearListed: $("btn-clear-listed"),
+        btnClearAll: $("btn-clear-all"),
+        batchEmpty: $("batch-empty"),
+        btnEmptySnap: $("btn-empty-snap"),
+        batchList: $("batch-list"),
+        toast: $("toast"),
+      };
+
+      const ctx = els.cropCanvas.getContext("2d");
+
+      // ---------------- Toast Helper ----------------
+      let toastTimer = null;
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.remove("opacity-0", "translate-y-2");
+        els.toast.classList.add("opacity-100", "translate-y-0");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.add("opacity-0", "translate-y-2");
+          els.toast.classList.remove("opacity-100", "translate-y-0");
+        }, 2300);
+      }
+
+      // ---------------- Object URL Memory Helper ----------------
+      function createManagedUrl(blob) {
+        if (!blob) return "";
+        const url = URL.createObjectURL(blob);
+        state.objectUrls.add(url);
+        return url;
+      }
+
+      function revokeManagedUrls() {
+        for (const url of state.objectUrls) {
+          try {
+            URL.revokeObjectURL(url);
+          } catch (_) {}
+        }
+        state.objectUrls.clear();
+      }
+
+      // ---------------- IndexedDB Layer ----------------
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              const store = db.createObjectStore(STORE_NAME, { keyPath: "id" });
+              store.createIndex("createdAt", "createdAt", { unique: false });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error("IndexedDB unavailable"));
+        });
+      }
+
+      function serializeRecord(item) {
+        return {
+          id: item.id,
+          createdAt: item.createdAt,
+          listed: Boolean(item.listed),
+          imageBlob: item.imageBlob,
+          item_name: item.item_name,
+          category_type: item.category_type,
+          suggested_price_aud: item.suggested_price_aud,
+          vinted: item.vinted,
+          facebook: item.facebook,
+          model_used: item.model_used || "",
+          is_demo: Boolean(item.is_demo),
+        };
+      }
+
+      function rehydrateRecord(rec) {
+        let blob = rec.imageBlob;
+        if (!(blob instanceof Blob) && rec.imageBuffer) {
+          blob = new Blob([rec.imageBuffer], { type: rec.imageMime || "image/jpeg" });
+        }
+        return {
+          ...rec,
+          imageBlob: blob,
+        };
+      }
+
+      async function dbPutItem(item) {
+        const db = await openDB();
+        const record = serializeRecord(item);
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          let fallbackAttempted = false;
+
+          const runPut = (payload) => {
+            try {
+              const req = store.put(payload);
+              req.onerror = async () => {
+                const err = req.error;
+                if (!fallbackAttempted && err && err.name === "DataCloneError" && item.imageBlob instanceof Blob) {
+                  fallbackAttempted = true;
+                  const buf = await item.imageBlob.arrayBuffer();
+                  const db2 = await openDB();
+                  const tx2 = db2.transaction(STORE_NAME, "readwrite");
+                  const cloned = { ...payload, imageBuffer: buf, imageMime: item.imageBlob.type || "image/jpeg" };
+                  delete cloned.imageBlob;
+                  tx2.objectStore(STORE_NAME).put(cloned);
+                  tx2.oncomplete = () => resolve();
+                  tx2.onerror = () => reject(tx2.error);
+                  return;
+                }
+                reject(err);
+              };
+            } catch (err) {
+              if (!fallbackAttempted && err && err.name === "DataCloneError" && item.imageBlob instanceof Blob) {
+                fallbackAttempted = true;
+                item.imageBlob.arrayBuffer().then((buf) => {
+                  const tx2 = db.transaction(STORE_NAME, "readwrite");
+                  const cloned = { ...payload, imageBuffer: buf, imageMime: item.imageBlob.type || "image/jpeg" };
+                  delete cloned.imageBlob;
+                  tx2.objectStore(STORE_NAME).put(cloned);
+                  tx2.oncomplete = () => resolve();
+                  tx2.onerror = () => reject(tx2.error);
+                }).catch(reject);
+                return;
+              }
+              reject(err);
+            }
+          };
+
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => {
+            if (!fallbackAttempted) reject(tx.error);
+          };
+          runPut(record);
+        });
+      }
+
+      async function dbGetAllItems() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => {
+            const rows = (req.result || []).map(rehydrateRecord);
+            rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            resolve(rows);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function dbDeleteIds(ids) {
+        if (!ids.length) return;
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          for (const id of ids) store.delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function dbClearAll() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      // ---------------- Navigation & View Rendering ----------------
+      function getActiveItem() {
+        return state.batch.find((item) => item.id === state.activeId) || null;
+      }
+
+      function updateBatchCounters() {
+        const count = state.batch.length;
+        const totalAud = state.batch.reduce((sum, item) => sum + (Number(item.vinted?.price_aud || item.suggested_price_aud) || 0), 0);
+        const unlisted = state.batch.filter((item) => !item.listed).length;
+
+        els.batchBadge.textContent = String(count);
+        els.batchStats.textContent = `${count} ${count === 1 ? "item" : "items"} (${unlisted} to list) · $${totalAud} AUD est.`;
+
+        if (count > 0) {
+          els.captureBatchSummary.classList.remove("hidden");
+          els.captureBatchText.textContent = `${count} ${count === 1 ? "item" : "items"} saved ($${totalAud} AUD est.)`;
+          els.batchActions.classList.remove("hidden");
+          els.batchEmpty.classList.add("hidden");
+        } else {
+          els.captureBatchSummary.classList.add("hidden");
+          els.batchActions.classList.add("hidden");
+          els.batchEmpty.classList.remove("hidden");
+        }
+      }
+
+      function setView(viewName) {
+        state.view = viewName;
+        if (viewName === "snap") {
+          els.viewSnap.classList.remove("hidden");
+          els.viewBatch.classList.add("hidden");
+          els.tabSnap.className = "min-h-[48px] px-3.5 rounded-lg text-sm font-semibold transition bg-[#111111] text-white";
+          els.tabBatch.className = "min-h-[48px] px-3.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5 tabular-nums";
+          els.batchBadge.className = "inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800";
+          renderActiveResult();
+        } else {
+          els.viewSnap.classList.add("hidden");
+          els.viewBatch.classList.remove("hidden");
+          els.tabBatch.className = "min-h-[48px] px-3.5 rounded-lg text-sm font-semibold transition bg-[#111111] text-white flex items-center gap-1.5 tabular-nums";
+          els.tabSnap.className = "min-h-[48px] px-3.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+          els.batchBadge.className = "inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full text-xs font-bold bg-white/20 text-white";
+          renderBatchList();
+        }
+      }
+
+      function setSnapStage(stageName) {
+        state.snapStage = stageName;
+        els.stageCapture.classList.toggle("hidden", stageName !== "capture");
+        els.stageCrop.classList.toggle("hidden", stageName !== "crop");
+        els.stageResult.classList.toggle("hidden", stageName !== "result");
+        if (stageName === "result") {
+          renderActiveResult();
+        }
+      }
+
+      // ---------------- 4:5 Canvas Cropper ----------------
+      function getEffectiveDims() {
+        const img = state.crop.img;
+        if (!img) return { effW: OUTPUT_W, effH: OUTPUT_H };
+        const rot90 = state.crop.rotation % 180 !== 0;
+        return {
+          effW: rot90 ? img.naturalHeight : img.naturalWidth,
+          effH: rot90 ? img.naturalWidth : img.naturalHeight,
+        };
+      }
+
+      function clampCropPan() {
+        const img = state.crop.img;
+        if (!img) return;
+        const { effW, effH } = getEffectiveDims();
+        const coverScale = Math.max(OUTPUT_W / effW, OUTPUT_H / effH);
+        const scale = coverScale * state.crop.zoom;
+        const maxPanX = Math.max(0, (effW * scale - OUTPUT_W) / 2);
+        const maxPanY = Math.max(0, (effH * scale - OUTPUT_H) / 2);
+        state.crop.panX = Math.min(maxPanX, Math.max(-maxPanX, state.crop.panX));
+        state.crop.panY = Math.min(maxPanY, Math.max(-maxPanY, state.crop.panY));
+      }
+
+      function renderCropCanvas() {
+        const img = state.crop.img;
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, OUTPUT_W, OUTPUT_H);
+        if (!img) return;
+
+        clampCropPan();
+        const { effW, effH } = getEffectiveDims();
+        const coverScale = Math.max(OUTPUT_W / effW, OUTPUT_H / effH);
+        const scale = coverScale * state.crop.zoom;
+
+        ctx.save();
+        ctx.translate(OUTPUT_W / 2 + state.crop.panX, OUTPUT_H / 2 + state.crop.panY);
+        ctx.rotate((state.crop.rotation * Math.PI) / 180);
+        ctx.scale(scale, scale);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+        ctx.restore();
+
+        els.cropZoom.value = String(state.crop.zoom);
+        els.cropZoomLabel.textContent = `${state.crop.zoom.toFixed(1)}×`;
+      }
+
+      function resetCropState(img) {
+        state.crop.img = img;
+        state.crop.rotation = 0;
+        state.crop.zoom = 1;
+        state.crop.panX = 0;
+        state.crop.panY = 0;
+        els.analyzeFallback.classList.add("hidden");
+        els.btnGenerateDemo.classList.add("hidden");
+        renderCropCanvas();
+      }
+
+      function loadImageFile(file) {
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resetCropState(img);
+          setView("snap");
+          setSnapStage("crop");
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          showToast("Could not read that photo. Please try another.");
+        };
+        img.src = url;
+      }
+
+      function loadDemoSampleImage() {
+        const sample = document.createElement("canvas");
+        sample.width = 1200;
+        sample.height = 1200;
+        const sctx = sample.getContext("2d");
+
+        // Warm minimalist wooden flat-lay background
+        const grad = sctx.createLinearGradient(0, 0, 1200, 1200);
+        grad.addColorStop(0, "#f1ede4");
+        grad.addColorStop(1, "#e2dccf");
+        sctx.fillStyle = grad;
+        sctx.fillRect(0, 0, 1200, 1200);
+
+        // Subtle studio shadow
+        sctx.fillStyle = "rgba(15, 23, 42, 0.08)";
+        sctx.fillRect(265, 210, 690, 810);
+
+        // Crisp folded/hung oatmeal linen shirt silhouette
+        sctx.fillStyle = "#faf8f4";
+        sctx.strokeStyle = "#cbc3b4";
+        sctx.lineWidth = 6;
+        sctx.beginPath();
+        sctx.moveTo(430, 220);
+        sctx.lineTo(770, 220);
+        sctx.lineTo(950, 360);
+        sctx.lineTo(860, 505);
+        sctx.lineTo(775, 440);
+        sctx.lineTo(775, 975);
+        sctx.lineTo(425, 975);
+        sctx.lineTo(425, 440);
+        sctx.lineTo(340, 505);
+        sctx.lineTo(250, 360);
+        sctx.closePath();
+        sctx.fill();
+        sctx.stroke();
+
+        // Collar & button placket
+        sctx.beginPath();
+        sctx.moveTo(495, 220);
+        sctx.lineTo(600, 325);
+        sctx.lineTo(705, 220);
+        sctx.moveTo(600, 325);
+        sctx.lineTo(600, 975);
+        sctx.stroke();
+
+        for (let y = 390; y <= 840; y += 90) {
+          sctx.fillStyle = "#a69c8a";
+          sctx.beginPath();
+          sctx.arc(600, y, 10, 0, Math.PI * 2);
+          sctx.fill();
+        }
+
+        // Woven neck tag
+        sctx.fillStyle = "#1e293b";
+        sctx.fillRect(550, 235, 100, 36);
+        sctx.fillStyle = "#f8fafc";
+        sctx.font = "bold 18px sans-serif";
+        sctx.textAlign = "center";
+        sctx.fillText("LINEN AU", 600, 260);
+
+        const img = new Image();
+        img.onload = () => {
+          resetCropState(img);
+          els.inputHint.value = "Country Road linen shirt, Size 10";
+          setView("snap");
+          setSnapStage("crop");
+          showToast("Sample item photo loaded");
+        };
+        img.src = sample.toDataURL("image/jpeg", 0.92);
+      }
+
+      // Mouse & Touch interactions for 4:5 cropper
+      function getCanvasScaleRatio() {
+        const rect = els.cropStage.getBoundingClientRect();
+        return rect.width > 0 ? OUTPUT_W / rect.width : 1;
+      }
+
+      function touchDist(t1, t2) {
+        const dx = t1.clientX - t2.clientX;
+        const dy = t1.clientY - t2.clientY;
+        return Math.hypot(dx, dy);
+      }
+
+      els.cropStage.addEventListener("mousedown", (e) => {
+        if (!state.crop.img) return;
+        state.crop.dragging = true;
+        state.crop.dragStartX = e.clientX;
+        state.crop.dragStartY = e.clientY;
+        state.crop.dragOriginPanX = state.crop.panX;
+        state.crop.dragOriginPanY = state.crop.panY;
+        els.cropGrid.classList.replace("opacity-35", "opacity-75");
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!state.crop.dragging) return;
+        const ratio = getCanvasScaleRatio();
+        state.crop.panX = state.crop.dragOriginPanX + (e.clientX - state.crop.dragStartX) * ratio;
+        state.crop.panY = state.crop.dragOriginPanY + (e.clientY - state.crop.dragStartY) * ratio;
+        renderCropCanvas();
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (state.crop.dragging) {
+          state.crop.dragging = false;
+          els.cropGrid.classList.replace("opacity-75", "opacity-35");
+        }
+      });
+
+      els.cropStage.addEventListener("touchstart", (e) => {
+        if (!state.crop.img) return;
+        if (e.touches.length === 1) {
+          state.crop.dragging = true;
+          state.crop.pinching = false;
+          state.crop.dragStartX = e.touches[0].clientX;
+          state.crop.dragStartY = e.touches[0].clientY;
+          state.crop.dragOriginPanX = state.crop.panX;
+          state.crop.dragOriginPanY = state.crop.panY;
+          els.cropGrid.classList.replace("opacity-35", "opacity-75");
+        } else if (e.touches.length === 2) {
+          state.crop.dragging = false;
+          state.crop.pinching = true;
+          state.crop.pinchStartDist = touchDist(e.touches[0], e.touches[1]);
+          state.crop.pinchStartZoom = state.crop.zoom;
+          els.cropGrid.classList.replace("opacity-35", "opacity-75");
+        }
+      }, { passive: true });
+
+      els.cropStage.addEventListener("touchmove", (e) => {
+        if (!state.crop.img) return;
+        if (e.touches.length === 1 && state.crop.dragging) {
+          e.preventDefault();
+          const ratio = getCanvasScaleRatio();
+          state.crop.panX = state.crop.dragOriginPanX + (e.touches[0].clientX - state.crop.dragStartX) * ratio;
+          state.crop.panY = state.crop.dragOriginPanY + (e.touches[0].clientY - state.crop.dragStartY) * ratio;
+          renderCropCanvas();
+        } else if (e.touches.length === 2 && state.crop.pinching && state.crop.pinchStartDist > 0) {
+          e.preventDefault();
+          const dist = touchDist(e.touches[0], e.touches[1]);
+          const nextZoom = state.crop.pinchStartZoom * (dist / state.crop.pinchStartDist);
+          state.crop.zoom = Math.min(3, Math.max(1, nextZoom));
+          renderCropCanvas();
+        }
+      }, { passive: false });
+
+      els.cropStage.addEventListener("touchend", (e) => {
+        if (e.touches.length === 0) {
+          state.crop.dragging = false;
+          state.crop.pinching = false;
+          els.cropGrid.classList.replace("opacity-75", "opacity-35");
+        } else if (e.touches.length === 1) {
+          state.crop.pinching = false;
+          state.crop.dragging = true;
+          state.crop.dragStartX = e.touches[0].clientX;
+          state.crop.dragStartY = e.touches[0].clientY;
+          state.crop.dragOriginPanX = state.crop.panX;
+          state.crop.dragOriginPanY = state.crop.panY;
+        }
+      });
+
+      els.cropZoom.addEventListener("input", () => {
+        state.crop.zoom = parseFloat(els.cropZoom.value) || 1;
+        renderCropCanvas();
+      });
+
+      els.btnRotate.addEventListener("click", () => {
+        if (!state.crop.img) return;
+        state.crop.rotation = (state.crop.rotation + 90) % 360;
+        state.crop.panX = 0;
+        state.crop.panY = 0;
+        renderCropCanvas();
+      });
+
+      els.btnResetCrop.addEventListener("click", () => {
+        if (!state.crop.img) return;
+        resetCropState(state.crop.img);
+      });
+
+      function exportCroppedJpegBlob() {
+        return new Promise((resolve, reject) => {
+          els.cropCanvas.toBlob(
+            (blob) => {
+              if (blob) resolve(blob);
+              else reject(new Error("Could not export 4:5 JPEG."));
+            },
+            "image/jpeg",
+            0.88
+          );
+        });
+      }
+
+      // ---------------- Analyze & Save Flow ----------------
+      function setGenerating(isLoading) {
+        els.btnGenerate.disabled = isLoading;
+        els.btnGenerateDemo.disabled = isLoading;
+        els.btnGenerateSpinner.classList.toggle("hidden", !isLoading);
+        els.btnGenerateText.textContent = isLoading ? "Writing Vinted & FB listings..." : "Generate Vinted & FB Listings";
+      }
+
+      async function runAnalyze(forceDemo = false) {
+        if (!state.crop.img) return;
+        setGenerating(true);
+        els.analyzeFallback.classList.add("hidden");
+        els.btnGenerateDemo.classList.add("hidden");
+
+        try {
+          const blob = await exportCroppedJpegBlob();
+          const form = new FormData();
+          form.append("image", blob, "clearout-item.jpg");
+          form.append("hint", els.inputHint.value.trim());
+          form.append("suburb", els.inputSuburb.value.trim());
+          if (forceDemo) {
+            form.append("demo", "true");
+          }
+
+          const res = await fetch("/api/analyze", {
+            method: "POST",
+            body: form,
+          });
+
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            const msg = errData.detail || `Server error (${res.status})`;
+            els.analyzeErrorMsg.textContent = msg;
+            els.analyzeFallback.classList.remove("hidden");
+            if (res.status === 503) {
+              els.btnGenerateDemo.classList.remove("hidden");
+            }
+            return;
+          }
+
+          const data = await res.json();
+          const newItem = {
+            id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `item-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
+            createdAt: Date.now(),
+            listed: false,
+            imageBlob: blob,
+            item_name: data.item_name,
+            category_type: data.category_type,
+            suggested_price_aud: data.suggested_price_aud,
+            vinted: data.vinted,
+            facebook: data.facebook,
+            model_used: data.model_used,
+            is_demo: Boolean(data.is_demo),
+          };
+
+          await dbPutItem(newItem);
+          state.batch.unshift(newItem);
+          state.activeId = newItem.id;
+          state.platform = "vinted";
+          els.inputHint.value = "";
+          updateBatchCounters();
+          setSnapStage("result");
+          showToast("Saved 4:5 photo & listings");
+        } catch (err) {
+          els.analyzeErrorMsg.textContent = err?.message || "Network error while generating listing.";
+          els.analyzeFallback.classList.remove("hidden");
+        } finally {
+          setGenerating(false);
+        }
+      }
+
+      // ---------------- Result Card & Editing ----------------
+      function renderResultChips(item) {
+        const chips = state.platform === "vinted"
+          ? [
+              ["Condition", item.vinted?.condition],
+              ["Size", item.vinted?.size],
+              ["Brand", item.vinted?.brand],
+              ["Colour", item.vinted?.colour],
+              ["AusPost", item.vinted?.parcel_size],
+              ["Category", item.vinted?.category],
+            ]
+          : [
+              ["Condition", item.facebook?.condition],
+              ["Category", item.facebook?.category],
+              ["Pick-up", els.inputSuburb.value.trim() || "Local AU"],
+              ["Payment", "Cash / PayID"],
+            ];
+
+        els.resultChips.innerHTML = "";
+        for (const [label, value] of chips) {
+          if (!value) continue;
+          const chip = document.createElement("span");
+          chip.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200/80 text-xs text-slate-700";
+          const k = document.createElement("span");
+          k.className = "font-semibold text-slate-500";
+          k.textContent = `${label}:`;
+          const v = document.createElement("span");
+          v.className = "font-medium text-slate-900";
+          v.textContent = value;
+          chip.append(k, v);
+          els.resultChips.appendChild(chip);
+        }
+      }
+
+      function renderActiveResult() {
+        const item = getActiveItem();
+        if (!item) {
+          if (state.snapStage === "result") {
+            setSnapStage("capture");
+          }
+          return;
+        }
+
+        revokeManagedUrls();
+        if (item.imageBlob instanceof Blob) {
+          els.resultThumb.src = createManagedUrl(item.imageBlob);
+        } else {
+          els.resultThumb.removeAttribute("src");
+        }
+
+        const activeListing = state.platform === "vinted" ? item.vinted : item.facebook;
+        const activePrice = Number(activeListing?.price_aud || item.suggested_price_aud || 0);
+
+        els.resultItemName.textContent = item.item_name || "Pre-loved Item";
+        els.resultPriceBadge.textContent = `$${activePrice} AUD`;
+        els.resultDemoBadge.classList.toggle("hidden", !item.is_demo);
+        els.resultModelMeta.textContent = item.is_demo
+          ? "Sample preview (add OpenRouter key in .env for live vision)"
+          : `Ready for Vinted AU & FB Marketplace · ${item.model_used || "AI Vision"}`;
+
+        // Listed toggle state
+        if (item.listed) {
+          els.btnToggleListed.className = "min-h-[48px] rounded-xl border border-emerald-300 bg-emerald-50 text-sm font-semibold text-emerald-800 hover:bg-emerald-100/70 active:scale-[0.985] transition flex items-center justify-center gap-1.5";
+          els.toggleListedLabel.textContent = "Listed \u2713";
+        } else {
+          els.btnToggleListed.className = "min-h-[48px] rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.985] transition flex items-center justify-center gap-1.5";
+          els.toggleListedLabel.textContent = "Mark as Listed";
+        }
+
+        // Platform tabs
+        const isVinted = state.platform === "vinted";
+        els.subtabVinted.setAttribute("aria-selected", String(isVinted));
+        els.subtabFacebook.setAttribute("aria-selected", String(!isVinted));
+        els.subtabVinted.className = isVinted
+          ? "min-h-[48px] rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm"
+          : "min-h-[48px] rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+        els.subtabFacebook.className = !isVinted
+          ? "min-h-[48px] rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm"
+          : "min-h-[48px] rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+
+        renderResultChips(item);
+
+        els.fieldPrice.value = String(activePrice);
+        els.fieldTitle.value = activeListing?.title || "";
+        els.fieldDescription.value = activeListing?.description || "";
+      }
+
+      function persistActiveFieldEdits() {
+        const item = getActiveItem();
+        if (!item) return;
+        const target = state.platform === "vinted" ? item.vinted : item.facebook;
+        if (!target) return;
+
+        const parsedPrice = Math.max(1, parseInt(els.fieldPrice.value, 10) || Number(target.price_aud) || 1);
+        target.price_aud = parsedPrice;
+        target.title = els.fieldTitle.value;
+        target.description = els.fieldDescription.value;
+        els.resultPriceBadge.textContent = `$${parsedPrice} AUD`;
+        updateBatchCounters();
+
+        clearTimeout(state.saveDebounce);
+        state.saveDebounce = setTimeout(() => {
+          dbPutItem(item).catch(() => {});
+        }, 250);
+      }
+
+      els.fieldPrice.addEventListener("input", persistActiveFieldEdits);
+      els.fieldTitle.addEventListener("input", persistActiveFieldEdits);
+      els.fieldDescription.addEventListener("input", persistActiveFieldEdits);
+
+      // ---------------- iOS Web Share API / Save Photo ----------------
+      function safeJpegFilename(itemName) {
+        const slug = String(itemName || "clearout-item")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 42);
+        return `clearout-${slug || "item"}-4x5.jpg`;
+      }
+
+      async function savePhotoToCameraRoll(item) {
+        if (!item || !(item.imageBlob instanceof Blob)) {
+          showToast("Photo unavailable");
+          return;
+        }
+        const filename = safeJpegFilename(item.item_name);
+        const file = new File([item.imageBlob], filename, {
+          type: "image/jpeg",
+          lastModified: Date.now(),
+        });
+
+        try {
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            // Pass ONLY { files: [file] } so iOS Safari cleanly shows "Save Image"
+            await navigator.share({ files: [file] });
+            showToast("Share sheet opened — tap Save Image");
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            return;
+          }
+        }
+
+        // Desktop / fallback direct JPEG download
+        const url = URL.createObjectURL(item.imageBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("4:5 JPEG saved!");
+      }
+
+      // ---------------- One-Tap Copy ----------------
+      function flashButtonCopied(btn) {
+        const span = btn.querySelector("span[data-label]");
+        if (!span) return;
+        const original = span.getAttribute("data-label");
+        span.textContent = "Copied \u2713";
+        setTimeout(() => {
+          span.textContent = original;
+        }, 1600);
+      }
+
+      async function copyText(text, btn, toastMsg) {
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_) {}
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_) {
+            copied = false;
+          }
+          ta.remove();
+        }
+
+        if (copied) {
+          if (btn) flashButtonCopied(btn);
+          showToast(toastMsg);
+        } else {
+          showToast("Tap inside the box to copy manually");
+        }
+      }
+
+      function buildFullListingText(item) {
+        const price = els.fieldPrice.value.trim();
+        const title = els.fieldTitle.value.trim();
+        const desc = els.fieldDescription.value.trim();
+        const lines = [`${title} — $${price} AUD`];
+
+        if (state.platform === "vinted" && item?.vinted) {
+          const meta = [
+            item.vinted.condition ? `Condition: ${item.vinted.condition}` : "",
+            item.vinted.size ? `Size: ${item.vinted.size}` : "",
+            item.vinted.brand ? `Brand: ${item.vinted.brand}` : "",
+          ].filter(Boolean);
+          if (meta.length) lines.push(meta.join(" · "));
+        } else if (item?.facebook) {
+          if (item.facebook.condition) {
+            lines.push(`Condition: ${item.facebook.condition}`);
+          }
+        }
+        lines.push("", desc);
+        return lines.join("\n");
+      }
+
+      // ---------------- Batch List Rendering ----------------
+      function renderBatchList() {
+        updateBatchCounters();
+        revokeManagedUrls();
+        els.batchList.innerHTML = "";
+
+        for (const item of state.batch) {
+          const card = document.createElement("article");
+          card.className = "rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-3";
+
+          const top = document.createElement("div");
+          top.className = "flex items-start gap-3";
+
+          const img = document.createElement("img");
+          img.alt = item.item_name || "Saved clearout item";
+          img.className = "w-16 aspect-[4/5] rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0";
+          if (item.imageBlob instanceof Blob) {
+            img.src = createManagedUrl(item.imageBlob);
+          }
+
+          const info = document.createElement("div");
+          info.className = "flex-1 min-w-0 space-y-1";
+
+          const badges = document.createElement("div");
+          badges.className = "flex items-center gap-1.5 flex-wrap";
+
+          const pricePill = document.createElement("span");
+          pricePill.className = "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white tabular-nums";
+          pricePill.textContent = `$${item.vinted?.price_aud || item.suggested_price_aud} AUD`;
+          badges.appendChild(pricePill);
+
+          if (item.listed) {
+            const listedPill = document.createElement("span");
+            listedPill.className = "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800";
+            listedPill.textContent = "Listed \u2713";
+            badges.appendChild(listedPill);
+          }
+
+          const titleEl = document.createElement("h3");
+          titleEl.className = "text-sm font-bold text-slate-900 leading-snug truncate";
+          titleEl.textContent = item.item_name || "Pre-loved Item";
+
+          const subEl = document.createElement("p");
+          subEl.className = "text-xs text-slate-500 truncate";
+          subEl.textContent = `Vinted: $${item.vinted?.price_aud || item.suggested_price_aud} · FB: $${item.facebook?.price_aud || item.suggested_price_aud}`;
+
+          info.append(badges, titleEl, subEl);
+          top.append(img, info);
+
+          const actions = document.createElement("div");
+          actions.className = "grid grid-cols-3 gap-2";
+
+          const openBtn = document.createElement("button");
+          openBtn.type = "button";
+          openBtn.className = "min-h-[48px] rounded-xl bg-[#111111] text-white text-xs font-semibold hover:bg-black active:scale-[0.985] transition";
+          openBtn.textContent = "Open & Copy";
+          openBtn.addEventListener("click", () => {
+            state.activeId = item.id;
+            setView("snap");
+            setSnapStage("result");
+          });
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "min-h-[48px] rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.985] transition";
+          saveBtn.textContent = "Save Photo";
+          saveBtn.addEventListener("click", () => savePhotoToCameraRoll(item));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "min-h-[48px] rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 hover:text-red-700 hover:border-red-200 hover:bg-red-50 active:scale-[0.985] transition";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", async () => {
+            await dbDeleteIds([item.id]);
+            state.batch = state.batch.filter((x) => x.id !== item.id);
+            if (state.activeId === item.id) state.activeId = null;
+            renderBatchList();
+            showToast("Item removed");
+          });
+
+          actions.append(openBtn, saveBtn, delBtn);
+          card.append(top, actions);
+          els.batchList.appendChild(card);
+        }
+      }
+
+      // ---------------- Event Listeners ----------------
+      els.tabSnap.addEventListener("click", () => setView("snap"));
+      els.tabBatch.addEventListener("click", () => setView("batch"));
+      els.captureBatchSummary.addEventListener("click", () => setView("batch"));
+      els.btnBatchNew.addEventListener("click", () => {
+        setView("snap");
+        setSnapStage("capture");
+      });
+      els.btnEmptySnap.addEventListener("click", () => {
+        setView("snap");
+        setSnapStage("capture");
+      });
+
+      els.btnSnapCamera.addEventListener("click", () => {
+        els.inputCamera.value = "";
+        els.inputCamera.click();
+      });
+      els.btnPickLibrary.addEventListener("click", () => {
+        els.inputLibrary.value = "";
+        els.inputLibrary.click();
+      });
+
+      els.inputCamera.addEventListener("change", (e) => loadImageFile(e.target.files?.[0]));
+      els.inputLibrary.addEventListener("change", (e) => loadImageFile(e.target.files?.[0]));
+
+      els.btnTryDemo.addEventListener("click", loadDemoSampleImage);
+      els.btnRetake.addEventListener("click", () => setSnapStage("capture"));
+      els.btnGenerate.addEventListener("click", () => runAnalyze(false));
+      els.btnGenerateDemo.addEventListener("click", () => runAnalyze(true));
+
+      els.btnSnapNext.addEventListener("click", () => {
+        state.activeId = null;
+        setSnapStage("capture");
+      });
+
+      els.btnToggleListed.addEventListener("click", async () => {
+        const item = getActiveItem();
+        if (!item) return;
+        item.listed = !item.listed;
+        await dbPutItem(item);
+        updateBatchCounters();
+        renderActiveResult();
+        showToast(item.listed ? "Marked as listed" : "Marked as unlisted");
+      });
+
+      els.btnSavePhoto.addEventListener("click", () => {
+        const item = getActiveItem();
+        savePhotoToCameraRoll(item);
+      });
+
+      els.subtabVinted.addEventListener("click", () => {
+        state.platform = "vinted";
+        renderActiveResult();
+      });
+
+      els.subtabFacebook.addEventListener("click", () => {
+        state.platform = "facebook";
+        renderActiveResult();
+      });
+
+      els.btnCopyAll.addEventListener("click", () => {
+        const item = getActiveItem();
+        if (!item) return;
+        copyText(buildFullListingText(item), els.btnCopyAll, "Full listing copied!");
+      });
+
+      els.btnCopyTitle.addEventListener("click", () => {
+        copyText(els.fieldTitle.value, els.btnCopyTitle, "Title copied!");
+      });
+
+      els.btnCopyDesc.addEventListener("click", () => {
+        copyText(els.fieldDescription.value, els.btnCopyDesc, "Description copied!");
+      });
+
+      els.btnClearListed.addEventListener("click", async () => {
+        const listedIds = state.batch.filter((x) => x.listed).map((x) => x.id);
+        if (!listedIds.length) {
+          showToast("No listed items to clear");
+          return;
+        }
+        await dbDeleteIds(listedIds);
+        state.batch = state.batch.filter((x) => !x.listed);
+        if (state.activeId && !state.batch.some((x) => x.id === state.activeId)) {
+          state.activeId = null;
+        }
+        renderBatchList();
+        showToast(`Cleared ${listedIds.length} listed ${listedIds.length === 1 ? "item" : "items"}`);
+      });
+
+      els.btnClearAll.addEventListener("click", async () => {
+        if (!state.batch.length) return;
+        if (!state.clearAllArmed) {
+          state.clearAllArmed = true;
+          els.btnClearAll.textContent = "Tap again to confirm";
+          clearTimeout(state.clearAllTimer);
+          state.clearAllTimer = setTimeout(() => {
+            state.clearAllArmed = false;
+            els.btnClearAll.textContent = "Clear All";
+          }, 3000);
+          return;
+        }
+        state.clearAllArmed = false;
+        clearTimeout(state.clearAllTimer);
+        els.btnClearAll.textContent = "Clear All";
+        await dbClearAll();
+        state.batch = [];
+        state.activeId = null;
+        renderBatchList();
+        showToast("Batch cleared");
+      });
+
+      els.inputSuburb.addEventListener("input", () => {
+        try {
+          localStorage.setItem(SUBURB_STORAGE_KEY, els.inputSuburb.value);
+        } catch (_) {}
+      });
+
+      // ---------------- Init ----------------
+      async function init() {
+        try {
+          const savedSuburb = localStorage.getItem(SUBURB_STORAGE_KEY);
+          if (savedSuburb) els.inputSuburb.value = savedSuburb;
+        } catch (_) {}
+
+        try {
+          const healthRes = await fetch("/api/health", { cache: "no-store" });
+          if (healthRes.ok) {
+            const health = await healthRes.json();
+            state.apiConfigured = Boolean(health.api_configured);
+            els.apiBanner.classList.toggle("hidden", state.apiConfigured);
+          }
+        } catch (_) {}
+
+        try {
+          state.batch = await dbGetAllItems();
+          updateBatchCounters();
+          if (state.batch.length > 0) {
+            state.activeId = state.batch[0].id;
+          }
+        } catch (err) {
+          console.error("IndexedDB load error:", err);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
