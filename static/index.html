@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Clearout Snap — Vinted AU &amp; FB Marketplace Listing Helper</title>
-  <meta name="description" content="Snap household items and clothing, crop photos to 4:5 JPEGs, generate Vinted Australia and Facebook Marketplace listings, and save straight to your iPhone Camera Roll." />
+  <meta name="description" content="Snap multiple 4:5 photos including clothing tags, generate Vinted Australia and Facebook Marketplace listings, and save straight to your iPhone Camera Roll." />
   <meta name="theme-color" content="#111111" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -89,7 +89,7 @@
     <!-- Main Scroll Area -->
     <main class="flex-1 px-4 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] space-y-4">
 
-      <!-- API Key Not Configured Banner (shown when neither OPENROUTER_API_KEY nor DEEPSEEK_API_KEY is set) -->
+      <!-- API Key Not Configured Banner -->
       <section id="api-banner" class="hidden rounded-2xl border border-amber-200 bg-amber-50/90 p-4 space-y-3" aria-live="polite">
         <div class="flex items-start gap-2.5">
           <svg class="w-5 h-5 text-amber-700 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -99,64 +99,131 @@
           </svg>
           <div class="text-sm text-amber-950 leading-snug">
             <p class="font-semibold">Vision API key not added yet</p>
-            <p class="text-amber-900/90 mt-0.5">Add <code class="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">OPENROUTER_API_KEY</code> or <code class="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">DEEPSEEK_API_KEY</code> to <code class="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">.env</code> for live AI listings, or test the full 4:5 crop &amp; export flow right now.</p>
+            <p class="text-amber-900/90 mt-0.5">Add <code class="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">OPENROUTER_API_KEY</code> or <code class="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">DEEPSEEK_API_KEY</code> to <code class="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">.env</code> for live AI listings, or test the multi-photo tag flow right now.</p>
           </div>
         </div>
         <button id="btn-try-demo" type="button"
           class="w-full min-h-[48px] rounded-xl bg-white border border-amber-300 text-slate-900 text-sm font-semibold hover:bg-amber-100/50 active:scale-[0.985] transition">
-          Try Sample Item Photo
+          Load Sample Shirt + Tag Photos
         </button>
       </section>
 
       <!-- ================= SNAP VIEW ================= -->
       <div id="view-snap" class="space-y-4">
 
-        <!-- Hidden file inputs for Camera & Camera Roll -->
+        <!-- Hidden file inputs for Camera (single slot) & Camera Roll (multi-select) -->
         <input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden" />
-        <input id="input-library" type="file" accept="image/*" class="hidden" />
+        <input id="input-library" type="file" accept="image/*" multiple class="hidden" />
 
-        <!-- Sub-state A: Capture Card -->
+        <!-- Sub-state A: Guided Multi-Photo Capture & Tag Checklist -->
         <section id="stage-capture" class="space-y-4">
-          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-5">
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-4">
+
+            <!-- Item Category Toggle -->
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl" role="tablist" aria-label="Item type">
+              <button id="type-clothing" type="button" role="tab" aria-selected="true"
+                class="min-h-[48px] rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm">
+                Clothing &amp; Shoes
+              </button>
+              <button id="type-household" type="button" role="tab" aria-selected="false"
+                class="min-h-[48px] rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+                Household &amp; Other
+              </button>
+            </div>
+
+            <!-- Guided Multi-Photo Heading -->
             <div class="space-y-1.5">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
-                4:5 Portrait · Phone-Ready
-              </span>
-              <h2 class="text-xl font-bold tracking-tight text-slate-900">Clear out in one tap</h2>
-              <p class="text-sm text-slate-600 leading-relaxed">
-                Snap an item, crop cleanly to 4:5, save the photo straight to your Camera Roll, and copy ready-to-paste Australian listings.
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-lg font-bold tracking-tight text-slate-900">Add item photos (include tags!)</h2>
+                <span id="photo-count-pill" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 tabular-nums shrink-0">0 / 6 photos</span>
+              </div>
+              <p id="capture-guide-text" class="text-sm text-slate-600 leading-snug">
+                Snap the front, back, and close-ups of the <strong class="font-semibold text-slate-800">Brand/Size tag</strong> &amp; <strong class="font-semibold text-slate-800">Fabric/Care tag</strong> &mdash; AI reads your tags automatically.
               </p>
             </div>
 
-            <div class="space-y-3">
-              <button id="btn-snap-camera" type="button"
-                class="w-full min-h-[56px] rounded-2xl bg-[#111111] text-white font-semibold text-base px-5 flex items-center justify-center gap-2.5 shadow-sm hover:bg-black active:scale-[0.985] transition">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <!-- 2x2 Guided Photo Slots -->
+            <div id="photo-slots-grid" class="grid grid-cols-2 gap-3"></div>
+
+            <!-- Extra Photos (Slots 5 & 6) -->
+            <div id="extra-photos-row" class="hidden grid grid-cols-2 gap-3 pt-1 border-t border-slate-100"></div>
+
+            <button id="btn-add-extra" type="button"
+              class="hidden w-full min-h-[48px] rounded-xl border border-dashed border-slate-300 bg-slate-50/70 text-sm font-semibold text-slate-700 hover:bg-slate-100 active:scale-[0.985] transition">
+              + Add Extra Detail / Flaw Photo
+            </button>
+
+            <!-- Guided Next Camera Shot & Multi-Photo Library Buttons -->
+            <div class="space-y-2.5 pt-1">
+              <button id="btn-snap-next-slot" type="button"
+                class="w-full min-h-[54px] rounded-2xl bg-[#111111] text-white font-semibold text-base px-4 flex items-center justify-center gap-2.5 shadow-sm hover:bg-black active:scale-[0.985] transition disabled:opacity-50">
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
                   <circle cx="12" cy="13" r="3" />
                 </svg>
-                <span>Snap Item Photo</span>
+                <span id="snap-next-label">Snap 1st Photo: Front (Main)</span>
               </button>
 
               <button id="btn-pick-library" type="button"
-                class="w-full min-h-[50px] rounded-2xl bg-white border border-slate-300 text-slate-900 font-semibold text-base px-5 flex items-center justify-center gap-2.5 hover:bg-slate-50 active:scale-[0.985] transition">
-                <svg class="w-5 h-5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                class="w-full min-h-[50px] rounded-2xl bg-white border border-slate-300 text-slate-900 font-semibold text-base px-4 flex items-center justify-center gap-2.5 hover:bg-slate-50 active:scale-[0.985] transition">
+                <svg class="w-5 h-5 text-slate-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
                   <circle cx="9" cy="9" r="2" />
                   <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
                 </svg>
-                <span>Choose from Camera Roll</span>
+                <span>Choose Photos from Camera Roll</span>
               </button>
             </div>
+          </div>
 
-            <div class="pt-3 border-t border-slate-100 space-y-2">
+          <!-- Tag Reminder + Suburb + Note + Generate Action Card -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3.5">
+
+            <!-- Clothing Tag Nudge (shown when >= 1 photo added but no tag photo yet) -->
+            <div id="tag-nudge" class="hidden rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-950 leading-relaxed flex items-start gap-2">
+              <svg class="w-4 h-4 text-amber-700 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+                <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+              </svg>
+              <span>No tag photo yet &mdash; tap <strong class="font-semibold">Brand &amp; Size Tag</strong> above so AI captures the exact brand, AU size &amp; fabric!</span>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="input-hint" class="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Optional Note (flaws, measurements, RRP)
+              </label>
+              <input id="input-hint" type="text"
+                placeholder="e.g. Tiny mark near hem, worn once"
+                class="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 bg-slate-50/70 text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111111] focus:border-[#111111]" />
+            </div>
+
+            <div class="space-y-1.5">
               <label for="input-suburb" class="block text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Your Pickup Suburb (optional)
               </label>
               <input id="input-suburb" type="text" autocomplete="postal-code"
                 placeholder="e.g. Marrickville NSW"
                 class="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 bg-slate-50/70 text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111111] focus:border-[#111111]" />
-              <p class="text-xs text-slate-500">Remembered on this phone and added automatically to Facebook Marketplace listings.</p>
+            </div>
+
+            <button id="btn-generate" type="button" disabled
+              class="w-full min-h-[56px] rounded-2xl bg-[#111111] text-white font-semibold text-base px-5 flex items-center justify-center gap-2.5 shadow-sm hover:bg-black active:scale-[0.985] transition disabled:opacity-45 disabled:cursor-not-allowed">
+              <span id="btn-generate-spinner" class="hidden w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              <span id="btn-generate-text">Add at least 1 photo to Generate</span>
+            </button>
+
+            <button id="btn-clear-staged" type="button"
+              class="hidden w-full min-h-[48px] rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 hover:bg-slate-100 active:scale-[0.985] transition">
+              Start Fresh / Clear Current Photos
+            </button>
+
+            <!-- Fallback / Error Box -->
+            <div id="analyze-fallback" class="hidden rounded-xl border border-red-200 bg-red-50 p-3.5 space-y-2.5" aria-live="polite">
+              <p id="analyze-error-msg" class="text-sm text-red-900 font-medium leading-snug"></p>
+              <button id="btn-generate-demo" type="button"
+                class="hidden w-full min-h-[48px] rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-semibold hover:bg-slate-50 active:scale-[0.985] transition">
+                Preview with Sample AI Output
+              </button>
             </div>
           </div>
 
@@ -171,24 +238,23 @@
           </button>
         </section>
 
-        <!-- Sub-state B: 4:5 Interactive Canvas Cropper -->
+        <!-- Sub-state B: Per-Slot 4:5 Interactive Canvas Cropper -->
         <section id="stage-crop" class="hidden space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <button id="btn-retake" type="button"
+            <button id="btn-crop-cancel" type="button"
               class="min-h-[48px] px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.985] transition flex items-center gap-1.5">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M19 12H5" />
                 <path d="m12 19-7-7 7-7" />
               </svg>
-              <span>Retake</span>
+              <span>Back</span>
             </button>
-            <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200/80 text-slate-700">
-              4:5 Portrait Crop (1080&times;1350)
+            <span id="crop-slot-badge" class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200/80 text-slate-800 truncate">
+              Framing: Front (Main) · 4:5
             </span>
           </div>
 
           <div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-3.5">
-            <!-- 4:5 Interactive Crop Stage -->
             <div id="crop-stage" class="aspect-[4/5] w-full rounded-xl overflow-hidden bg-slate-900 relative select-none" style="touch-action: none;">
               <canvas id="crop-canvas" width="1080" height="1350" class="w-full h-full block"></canvas>
 
@@ -201,14 +267,14 @@
               </div>
 
               <div class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/65 backdrop-blur-sm text-white text-[11px] font-medium whitespace-nowrap">
-                Drag or pinch to frame
+                Drag or pinch to zoom (up to 4&times; for tags)
               </div>
             </div>
 
-            <!-- Zoom Slider -->
+            <!-- Zoom Slider (1x - 4x for tight tag framing) -->
             <div class="flex items-center gap-3 px-1">
               <span class="text-xs font-semibold text-slate-600 shrink-0">Zoom</span>
-              <input id="crop-zoom" type="range" min="1" max="3" step="0.02" value="1"
+              <input id="crop-zoom" type="range" min="1" max="4" step="0.02" value="1"
                 aria-label="Zoom crop frame"
                 class="w-full min-h-[48px] bg-transparent cursor-pointer accent-[#111111]" />
               <span id="crop-zoom-label" class="text-xs font-semibold text-slate-700 tabular-nums w-10 text-right shrink-0">1.0&times;</span>
@@ -229,47 +295,24 @@
                 Reset Frame
               </button>
             </div>
-          </div>
 
-          <!-- Optional Hint + Generate CTA -->
-          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3.5">
-            <div class="space-y-1.5">
-              <label for="input-hint" class="block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Optional Note for AI
-              </label>
-              <input id="input-hint" type="text"
-                placeholder="Brand, size, or flaw (e.g. Witchery sz 10, tiny mark)"
-                class="w-full min-h-[48px] px-3.5 rounded-xl border border-slate-300 bg-slate-50/70 text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111111] focus:border-[#111111]" />
-            </div>
-
-            <button id="btn-generate" type="button"
-              class="w-full min-h-[54px] rounded-2xl bg-[#111111] text-white font-semibold text-base px-5 flex items-center justify-center gap-2.5 shadow-sm hover:bg-black active:scale-[0.985] transition disabled:opacity-60 disabled:cursor-not-allowed">
-              <span id="btn-generate-spinner" class="hidden w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-              <span id="btn-generate-text">Generate Vinted &amp; FB Listings</span>
+            <button id="btn-apply-crop" type="button"
+              class="w-full min-h-[54px] rounded-2xl bg-[#111111] text-white font-semibold text-base px-5 flex items-center justify-center gap-2 shadow-sm hover:bg-black active:scale-[0.985] transition">
+              <span>Save 4:5 Photo</span>
             </button>
-
-            <!-- Fallback / Error Box -->
-            <div id="analyze-fallback" class="hidden rounded-xl border border-red-200 bg-red-50 p-3.5 space-y-2.5" aria-live="polite">
-              <p id="analyze-error-msg" class="text-sm text-red-900 font-medium leading-snug"></p>
-              <button id="btn-generate-demo" type="button"
-                class="hidden w-full min-h-[48px] rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-semibold hover:bg-slate-50 active:scale-[0.985] transition">
-                Preview with Sample AI Output
-              </button>
-            </div>
           </div>
         </section>
 
         <!-- Sub-state C: Generated Listing Result Card -->
         <section id="stage-result" class="hidden space-y-4">
 
-          <!-- Item Top Summary & Quick Actions -->
+          <!-- Item Top Summary, Multi-Photo Strip & Quick Actions -->
           <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3.5">
-            <div class="flex items-start gap-3.5">
-              <img id="result-thumb" src="" alt="Cropped 4:5 item photo"
-                class="w-20 aspect-[4/5] rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0" />
-              <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 space-y-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span id="result-price-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white tabular-nums">$24 AUD</span>
+                  <span id="result-price-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white tabular-nums">$35 AUD</span>
+                  <span id="result-photo-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 tabular-nums">1 photo</span>
                   <span id="result-demo-badge" class="hidden inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900">Sample preview</span>
                 </div>
                 <h2 id="result-item-name" class="text-base font-bold text-slate-900 leading-snug line-clamp-2">Item Name</h2>
@@ -277,30 +320,37 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5">
+            <!-- Horizontal 4:5 Multi-Photo Gallery Strip -->
+            <div id="result-gallery" class="flex gap-2.5 overflow-x-auto pb-1"></div>
+
+            <div class="grid grid-cols-3 gap-2">
               <button id="btn-toggle-listed" type="button"
-                class="min-h-[48px] rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.985] transition flex items-center justify-center gap-1.5">
-                <span id="toggle-listed-label">Mark as Listed</span>
+                class="min-h-[48px] rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.985] transition flex items-center justify-center">
+                <span id="toggle-listed-label">Mark Listed</span>
+              </button>
+              <button id="btn-edit-photos" type="button"
+                class="min-h-[48px] rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.985] transition">
+                Edit Photos
               </button>
               <button id="btn-snap-next" type="button"
-                class="min-h-[48px] rounded-xl bg-slate-100 text-sm font-semibold text-slate-900 hover:bg-slate-200/70 active:scale-[0.985] transition">
-                + Snap Next Item
+                class="min-h-[48px] rounded-xl bg-slate-100 text-xs font-semibold text-slate-900 hover:bg-slate-200/70 active:scale-[0.985] transition">
+                + Next Item
               </button>
             </div>
           </div>
 
-          <!-- iPhone Camera Roll Web Share Card -->
+          <!-- iPhone Camera Roll Multi-Photo Web Share Card -->
           <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2">
             <button id="btn-save-photo" type="button"
               class="w-full min-h-[52px] rounded-2xl bg-[#111111] text-white font-semibold text-base px-4 flex items-center justify-center gap-2.5 shadow-sm hover:bg-black active:scale-[0.985] transition">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
                 <polyline points="16 6 12 2 8 6" />
                 <line x1="12" y1="2" x2="12" y2="15" />
               </svg>
-              <span>Save 4:5 Photo to Camera Roll</span>
+              <span id="save-photo-label">Save 4:5 Photo to Camera Roll</span>
             </button>
-            <p class="text-xs text-center text-slate-500">
+            <p id="save-photo-hint" class="text-xs text-center text-slate-500">
               On iPhone: tap <strong class="font-semibold text-slate-700">&ldquo;Save Image&rdquo;</strong> in the share sheet that opens
             </p>
           </div>
@@ -398,7 +448,7 @@
         <!-- Empty Batch State -->
         <div id="batch-empty" class="rounded-2xl border border-dashed border-slate-300 bg-white/80 p-8 text-center space-y-3">
           <p class="text-base font-semibold text-slate-800">No items saved yet</p>
-          <p class="text-sm text-slate-500">Every photo you crop and analyse is stored privately in your browser so you never lose progress if you close Safari.</p>
+          <p class="text-sm text-slate-500">Every item's 4:5 photos and listings stay stored privately in your browser so you never lose progress if you close Safari.</p>
           <button id="btn-empty-snap" type="button"
             class="min-h-[48px] px-6 rounded-xl bg-[#111111] text-white text-sm font-semibold hover:bg-black active:scale-[0.985] transition">
             Snap Your First Item
@@ -422,10 +472,30 @@
 
       const OUTPUT_W = 1080;
       const OUTPUT_H = 1350;
+      const MAX_PHOTOS = 6;
       const DB_NAME = "clearout_snap_db";
       const DB_VERSION = 1;
       const STORE_NAME = "listings";
       const SUBURB_STORAGE_KEY = "clearout_snap_suburb";
+
+      const SLOT_TEMPLATES = {
+        clothing: [
+          { role: "front", label: "Front (Main)", hint: "Full front view", badge: "Main", important: false },
+          { role: "brand-tag", label: "Brand & Size Tag", hint: "Neck or waist label", badge: "Important", important: true },
+          { role: "back", label: "Back View", hint: "Full back of item", badge: "", important: false },
+          { role: "care-tag", label: "Fabric / Care Tag", hint: "Material & wash label", badge: "Tag", important: true },
+          { role: "extra-1", label: "Extra Detail 1", hint: "Close-up or flaw", badge: "Extra", important: false },
+          { role: "extra-2", label: "Extra Detail 2", hint: "Close-up or flaw", badge: "Extra", important: false },
+        ],
+        household: [
+          { role: "main", label: "Main View", hint: "Full front angle", badge: "Main", important: false },
+          { role: "brand-label", label: "Brand / Base Label", hint: "Maker stamp or sticker", badge: "Label", important: true },
+          { role: "second-angle", label: "Second Angle", hint: "Back, side, or inside", badge: "", important: false },
+          { role: "detail", label: "Close-up / Wear", hint: "Detail or any marks", badge: "", important: false },
+          { role: "extra-1", label: "Extra Detail 1", hint: "Extra angle or box", badge: "Extra", important: false },
+          { role: "extra-2", label: "Extra Detail 2", hint: "Extra angle or flaw", badge: "Extra", important: false },
+        ],
+      };
 
       const state = {
         view: "snap",              // "snap" | "batch"
@@ -438,8 +508,16 @@
         clearAllArmed: false,
         clearAllTimer: null,
         saveDebounce: null,
+        staging: {
+          itemCategory: "clothing", // "clothing" | "household"
+          slots: new Array(MAX_PHOTOS).fill(null), // { role, label, blob, sourceUrl }
+          targetSlot: 0,
+          editingItemId: null,
+        },
         crop: {
           img: null,
+          sourceUrl: null,
+          targetSlot: 0,
           rotation: 0,
           zoom: 1,
           panX: 0,
@@ -470,12 +548,30 @@
         stageResult: $("stage-result"),
         inputCamera: $("input-camera"),
         inputLibrary: $("input-library"),
-        btnSnapCamera: $("btn-snap-camera"),
+        typeClothing: $("type-clothing"),
+        typeHousehold: $("type-household"),
+        photoCountPill: $("photo-count-pill"),
+        captureGuideText: $("capture-guide-text"),
+        photoSlotsGrid: $("photo-slots-grid"),
+        extraPhotosRow: $("extra-photos-row"),
+        btnAddExtra: $("btn-add-extra"),
+        btnSnapNextSlot: $("btn-snap-next-slot"),
+        snapNextLabel: $("snap-next-label"),
         btnPickLibrary: $("btn-pick-library"),
+        tagNudge: $("tag-nudge"),
+        inputHint: $("input-hint"),
         inputSuburb: $("input-suburb"),
+        btnGenerate: $("btn-generate"),
+        btnGenerateSpinner: $("btn-generate-spinner"),
+        btnGenerateText: $("btn-generate-text"),
+        btnClearStaged: $("btn-clear-staged"),
+        analyzeFallback: $("analyze-fallback"),
+        analyzeErrorMsg: $("analyze-error-msg"),
+        btnGenerateDemo: $("btn-generate-demo"),
         captureBatchSummary: $("capture-batch-summary"),
         captureBatchText: $("capture-batch-text"),
-        btnRetake: $("btn-retake"),
+        btnCropCancel: $("btn-crop-cancel"),
+        cropSlotBadge: $("crop-slot-badge"),
         cropStage: $("crop-stage"),
         cropCanvas: $("crop-canvas"),
         cropGrid: $("crop-grid"),
@@ -483,22 +579,20 @@
         cropZoomLabel: $("crop-zoom-label"),
         btnRotate: $("btn-rotate"),
         btnResetCrop: $("btn-reset-crop"),
-        inputHint: $("input-hint"),
-        btnGenerate: $("btn-generate"),
-        btnGenerateSpinner: $("btn-generate-spinner"),
-        btnGenerateText: $("btn-generate-text"),
-        analyzeFallback: $("analyze-fallback"),
-        analyzeErrorMsg: $("analyze-error-msg"),
-        btnGenerateDemo: $("btn-generate-demo"),
-        resultThumb: $("result-thumb"),
+        btnApplyCrop: $("btn-apply-crop"),
         resultPriceBadge: $("result-price-badge"),
+        resultPhotoBadge: $("result-photo-badge"),
         resultDemoBadge: $("result-demo-badge"),
         resultItemName: $("result-item-name"),
         resultModelMeta: $("result-model-meta"),
+        resultGallery: $("result-gallery"),
         btnToggleListed: $("btn-toggle-listed"),
         toggleListedLabel: $("toggle-listed-label"),
+        btnEditPhotos: $("btn-edit-photos"),
         btnSnapNext: $("btn-snap-next"),
         btnSavePhoto: $("btn-save-photo"),
+        savePhotoLabel: $("save-photo-label"),
+        savePhotoHint: $("save-photo-hint"),
         subtabVinted: $("subtab-vinted"),
         subtabFacebook: $("subtab-facebook"),
         resultChips: $("result-chips"),
@@ -531,7 +625,7 @@
         toastTimer = setTimeout(() => {
           els.toast.classList.add("opacity-0", "translate-y-2");
           els.toast.classList.remove("opacity-100", "translate-y-0");
-        }, 2300);
+        }, 2500);
       }
 
       // ---------------- Object URL Memory Helper ----------------
@@ -567,12 +661,29 @@
         });
       }
 
+      function normalizeItemPhotos(item) {
+        if (Array.isArray(item.photos) && item.photos.length > 0) {
+          return item.photos.filter((p) => p && p.blob instanceof Blob);
+        }
+        if (item.imageBlob instanceof Blob) {
+          return [{ role: "front", label: "Main Photo", blob: item.imageBlob }];
+        }
+        return [];
+      }
+
       function serializeRecord(item) {
+        const photos = normalizeItemPhotos(item).map((p) => ({
+          role: p.role || "photo",
+          label: p.label || "Item Photo",
+          blob: p.blob,
+        }));
         return {
           id: item.id,
           createdAt: item.createdAt,
           listed: Boolean(item.listed),
-          imageBlob: item.imageBlob,
+          itemCategory: item.itemCategory || "clothing",
+          photos,
+          imageBlob: photos[0]?.blob || null,
           item_name: item.item_name,
           category_type: item.category_type,
           suggested_price_aud: item.suggested_price_aud,
@@ -584,14 +695,61 @@
       }
 
       function rehydrateRecord(rec) {
-        let blob = rec.imageBlob;
-        if (!(blob instanceof Blob) && rec.imageBuffer) {
-          blob = new Blob([rec.imageBuffer], { type: rec.imageMime || "image/jpeg" });
+        let photos = [];
+        if (Array.isArray(rec.photos) && rec.photos.length > 0) {
+          photos = rec.photos
+            .map((p, idx) => {
+              let blob = p?.blob;
+              if (!(blob instanceof Blob) && p?.buffer) {
+                blob = new Blob([p.buffer], { type: p.mime || "image/jpeg" });
+              }
+              return blob instanceof Blob
+                ? { role: p.role || `photo-${idx + 1}`, label: p.label || `Photo ${idx + 1}`, blob }
+                : null;
+            })
+            .filter(Boolean);
+        } else if (Array.isArray(rec.photosBuffers) && rec.photosBuffers.length > 0) {
+          photos = rec.photosBuffers.map((p, idx) => ({
+            role: p.role || `photo-${idx + 1}`,
+            label: p.label || `Photo ${idx + 1}`,
+            blob: new Blob([p.buffer], { type: p.mime || "image/jpeg" }),
+          }));
+        } else {
+          let legacyBlob = rec.imageBlob;
+          if (!(legacyBlob instanceof Blob) && rec.imageBuffer) {
+            legacyBlob = new Blob([rec.imageBuffer], { type: rec.imageMime || "image/jpeg" });
+          }
+          if (legacyBlob instanceof Blob) {
+            photos = [{ role: "front", label: "Main Photo", blob: legacyBlob }];
+          }
         }
+
         return {
           ...rec,
-          imageBlob: blob,
+          itemCategory: rec.itemCategory || (rec.category_type === "household" ? "household" : "clothing"),
+          photos,
+          imageBlob: photos[0]?.blob || null,
         };
+      }
+
+      async function buildBufferFallbackRecord(payload, photos) {
+        const photosBuffers = await Promise.all(
+          photos.map(async (p) => ({
+            role: p.role,
+            label: p.label,
+            buffer: await p.blob.arrayBuffer(),
+            mime: p.blob.type || "image/jpeg",
+          }))
+        );
+        const cloned = {
+          ...payload,
+          photosBuffers,
+          imageBuffer: photosBuffers[0]?.buffer || null,
+          imageMime: photosBuffers[0]?.mime || "image/jpeg",
+        };
+        delete cloned.photos;
+        delete cloned.imageBlob;
+        return cloned;
       }
 
       async function dbPutItem(item) {
@@ -602,47 +760,44 @@
           const store = tx.objectStore(STORE_NAME);
           let fallbackAttempted = false;
 
-          const runPut = (payload) => {
+          const runFallback = async () => {
+            if (fallbackAttempted) return;
+            fallbackAttempted = true;
             try {
-              const req = store.put(payload);
-              req.onerror = async () => {
-                const err = req.error;
-                if (!fallbackAttempted && err && err.name === "DataCloneError" && item.imageBlob instanceof Blob) {
-                  fallbackAttempted = true;
-                  const buf = await item.imageBlob.arrayBuffer();
-                  const db2 = await openDB();
-                  const tx2 = db2.transaction(STORE_NAME, "readwrite");
-                  const cloned = { ...payload, imageBuffer: buf, imageMime: item.imageBlob.type || "image/jpeg" };
-                  delete cloned.imageBlob;
-                  tx2.objectStore(STORE_NAME).put(cloned);
-                  tx2.oncomplete = () => resolve();
-                  tx2.onerror = () => reject(tx2.error);
-                  return;
-                }
-                reject(err);
-              };
-            } catch (err) {
-              if (!fallbackAttempted && err && err.name === "DataCloneError" && item.imageBlob instanceof Blob) {
-                fallbackAttempted = true;
-                item.imageBlob.arrayBuffer().then((buf) => {
-                  const tx2 = db.transaction(STORE_NAME, "readwrite");
-                  const cloned = { ...payload, imageBuffer: buf, imageMime: item.imageBlob.type || "image/jpeg" };
-                  delete cloned.imageBlob;
-                  tx2.objectStore(STORE_NAME).put(cloned);
-                  tx2.oncomplete = () => resolve();
-                  tx2.onerror = () => reject(tx2.error);
-                }).catch(reject);
-                return;
-              }
-              reject(err);
+              const cloned = await buildBufferFallbackRecord(record, record.photos || []);
+              const db2 = await openDB();
+              const tx2 = db2.transaction(STORE_NAME, "readwrite");
+              tx2.objectStore(STORE_NAME).put(cloned);
+              tx2.oncomplete = () => resolve();
+              tx2.onerror = () => reject(tx2.error);
+            } catch (err2) {
+              reject(err2);
             }
           };
 
-          tx.oncomplete = () => resolve();
+          try {
+            const req = store.put(record);
+            req.onerror = () => {
+              if (req.error && req.error.name === "DataCloneError") {
+                runFallback();
+              } else if (!fallbackAttempted) {
+                reject(req.error);
+              }
+            };
+          } catch (err) {
+            if (err && err.name === "DataCloneError") {
+              runFallback();
+              return;
+            }
+            reject(err);
+          }
+
+          tx.oncomplete = () => {
+            if (!fallbackAttempted) resolve();
+          };
           tx.onerror = () => {
             if (!fallbackAttempted) reject(tx.error);
           };
-          runPut(record);
         });
       }
 
@@ -687,6 +842,47 @@
         return state.batch.find((item) => item.id === state.activeId) || null;
       }
 
+      function getSlotTemplate(idx) {
+        const list = SLOT_TEMPLATES[state.staging.itemCategory] || SLOT_TEMPLATES.clothing;
+        return list[idx] || { role: `extra-${idx + 1}`, label: `Photo ${idx + 1}`, hint: "Extra detail", badge: "Extra", important: false };
+      }
+
+      function getStagedPhotos() {
+        return state.staging.slots
+          .map((entry, idx) => (entry ? { ...entry, idx } : null))
+          .filter(Boolean);
+      }
+
+      function findNextOpenSlotIndex() {
+        const s = state.staging.slots;
+        if (state.staging.itemCategory === "clothing") {
+          // Prioritize Front (0), then Brand & Size Tag (1), then Back (2), then Fabric/Care Tag (3), then extras
+          const order = [0, 1, 2, 3, 4, 5];
+          for (const idx of order) {
+            if (!s[idx]) return idx;
+          }
+        } else {
+          for (let idx = 0; idx < MAX_PHOTOS; idx++) {
+            if (!s[idx]) return idx;
+          }
+        }
+        return -1;
+      }
+
+      function clearStagingSlots() {
+        for (const slot of state.staging.slots) {
+          if (slot?.sourceUrl && slot.sourceUrl.startsWith("blob:")) {
+            try { URL.revokeObjectURL(slot.sourceUrl); } catch (_) {}
+          }
+        }
+        state.staging.slots = new Array(MAX_PHOTOS).fill(null);
+        state.staging.targetSlot = 0;
+        state.staging.editingItemId = null;
+        els.inputHint.value = "";
+        els.analyzeFallback.classList.add("hidden");
+        els.btnGenerateDemo.classList.add("hidden");
+      }
+
       function updateBatchCounters() {
         const count = state.batch.length;
         const totalAud = state.batch.reduce((sum, item) => sum + (Number(item.vinted?.price_aud || item.suggested_price_aud) || 0), 0);
@@ -715,7 +911,8 @@
           els.tabSnap.className = "min-h-[48px] px-3.5 rounded-lg text-sm font-semibold transition bg-[#111111] text-white";
           els.tabBatch.className = "min-h-[48px] px-3.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5 tabular-nums";
           els.batchBadge.className = "inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800";
-          renderActiveResult();
+          if (state.snapStage === "capture") renderCaptureChecklist();
+          else if (state.snapStage === "result") renderActiveResult();
         } else {
           els.viewSnap.classList.add("hidden");
           els.viewBatch.classList.remove("hidden");
@@ -731,9 +928,188 @@
         els.stageCapture.classList.toggle("hidden", stageName !== "capture");
         els.stageCrop.classList.toggle("hidden", stageName !== "crop");
         els.stageResult.classList.toggle("hidden", stageName !== "result");
-        if (stageName === "result") {
+        if (stageName === "capture") {
+          renderCaptureChecklist();
+        } else if (stageName === "result") {
           renderActiveResult();
         }
+      }
+
+      // ---------------- Guided Multi-Photo Checklist Rendering ----------------
+      function renderSlotCard(idx) {
+        const tmpl = getSlotTemplate(idx);
+        const filled = state.staging.slots[idx];
+
+        if (!filled) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.slotIdx = String(idx);
+          btn.className = `min-h-[146px] w-full rounded-xl border-2 border-dashed p-3 flex flex-col justify-between text-left transition active:scale-[0.985] ${
+            tmpl.important
+              ? "border-slate-400 bg-slate-50/90 hover:border-[#111111] hover:bg-slate-100/70"
+              : "border-slate-300 bg-slate-50/50 hover:border-slate-500 hover:bg-slate-50"
+          }`;
+
+          const topRow = document.createElement("div");
+          topRow.className = "flex items-center justify-between gap-1 w-full";
+
+          const iconWrap = document.createElement("span");
+          iconWrap.className = "w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-700 shrink-0";
+          iconWrap.innerHTML = tmpl.important
+            ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>'
+            : '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>';
+          topRow.appendChild(iconWrap);
+
+          if (tmpl.badge) {
+            const badge = document.createElement("span");
+            badge.className = tmpl.important
+              ? "px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#111111] text-white"
+              : "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-700";
+            badge.textContent = tmpl.badge;
+            topRow.appendChild(badge);
+          }
+
+          const body = document.createElement("div");
+          body.className = "space-y-0.5 my-2";
+          const title = document.createElement("p");
+          title.className = "text-sm font-bold text-slate-900 leading-tight";
+          title.textContent = tmpl.label;
+          const hint = document.createElement("p");
+          hint.className = "text-xs text-slate-500 leading-tight";
+          hint.textContent = tmpl.hint;
+          body.append(title, hint);
+
+          const cta = document.createElement("span");
+          cta.className = "text-xs font-semibold text-[#111111]";
+          cta.textContent = "+ Tap to snap";
+
+          btn.append(topRow, body, cta);
+          btn.addEventListener("click", () => {
+            state.staging.targetSlot = idx;
+            els.inputCamera.value = "";
+            els.inputCamera.click();
+          });
+          return btn;
+        }
+
+        // Filled Slot Card
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm flex flex-col";
+
+        const mediaWrap = document.createElement("div");
+        mediaWrap.className = "relative aspect-[4/5] w-full bg-slate-100";
+
+        const img = document.createElement("img");
+        img.src = createManagedUrl(filled.blob);
+        img.alt = tmpl.label;
+        img.className = "w-full h-full object-cover";
+
+        const labelPill = document.createElement("span");
+        labelPill.className = "absolute bottom-2 left-2 right-2 px-2 py-1 rounded-lg bg-black/75 backdrop-blur-sm text-white text-[11px] font-semibold truncate text-center";
+        labelPill.textContent = tmpl.label;
+
+        mediaWrap.append(img, labelPill);
+
+        const btnRow = document.createElement("div");
+        btnRow.className = "grid grid-cols-2 divide-x divide-slate-200 border-t border-slate-200";
+
+        const cropBtn = document.createElement("button");
+        cropBtn.type = "button";
+        cropBtn.className = "min-h-[48px] text-xs font-semibold text-slate-800 hover:bg-slate-50 active:bg-slate-100 transition";
+        cropBtn.textContent = "Crop";
+        cropBtn.addEventListener("click", () => {
+          openCropperFromSlot(idx);
+        });
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "min-h-[48px] text-xs font-semibold text-red-700 hover:bg-red-50 active:bg-red-100 transition";
+        removeBtn.textContent = "Remove";
+        removeBtn.addEventListener("click", () => {
+          if (filled.sourceUrl && filled.sourceUrl.startsWith("blob:")) {
+            try { URL.revokeObjectURL(filled.sourceUrl); } catch (_) {}
+          }
+          state.staging.slots[idx] = null;
+          renderCaptureChecklist();
+        });
+
+        btnRow.append(cropBtn, removeBtn);
+        card.append(mediaWrap, btnRow);
+        return card;
+      }
+
+      function renderCaptureChecklist() {
+        if (state.view === "snap" && state.snapStage === "capture") {
+          revokeManagedUrls();
+        }
+
+        const isClothing = state.staging.itemCategory === "clothing";
+        els.typeClothing.setAttribute("aria-selected", String(isClothing));
+        els.typeHousehold.setAttribute("aria-selected", String(!isClothing));
+        els.typeClothing.className = isClothing
+          ? "min-h-[48px] rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm"
+          : "min-h-[48px] rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+        els.typeHousehold.className = !isClothing
+          ? "min-h-[48px] rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm"
+          : "min-h-[48px] rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+
+        els.captureGuideText.innerHTML = isClothing
+          ? 'Snap the front, back, and close-ups of the <strong class="font-semibold text-slate-800">Brand/Size tag</strong> &amp; <strong class="font-semibold text-slate-800">Fabric/Care tag</strong> &mdash; AI reads your tags automatically.'
+          : 'Snap the main view, second angle, and any <strong class="font-semibold text-slate-800">brand stamp / label</strong> or visible wear.';
+
+        const staged = getStagedPhotos();
+        els.photoCountPill.textContent = `${staged.length} / ${MAX_PHOTOS} photos`;
+
+        els.photoSlotsGrid.innerHTML = "";
+        for (let i = 0; i < 4; i++) {
+          els.photoSlotsGrid.appendChild(renderSlotCard(i));
+        }
+
+        const hasExtra = Boolean(state.staging.slots[4] || state.staging.slots[5]);
+        els.extraPhotosRow.innerHTML = "";
+        els.extraPhotosRow.classList.toggle("hidden", !hasExtra);
+        if (hasExtra) {
+          for (let i = 4; i < MAX_PHOTOS; i++) {
+            if (state.staging.slots[i]) {
+              els.extraPhotosRow.appendChild(renderSlotCard(i));
+            }
+          }
+        }
+
+        const coreFilledCount = [0, 1, 2, 3].filter((i) => Boolean(state.staging.slots[i])).length;
+        const canAddExtra = staged.length >= 1 && staged.length < MAX_PHOTOS && coreFilledCount < 4 && (!state.staging.slots[4] || !state.staging.slots[5]);
+        els.btnAddExtra.classList.toggle("hidden", !canAddExtra);
+
+        // Dynamic guided Camera CTA label
+        const nextIdx = findNextOpenSlotIndex();
+        if (nextIdx === -1) {
+          els.btnSnapNextSlot.disabled = true;
+          els.snapNextLabel.textContent = "6 / 6 Photos Added";
+        } else {
+          els.btnSnapNextSlot.disabled = false;
+          const nextTmpl = getSlotTemplate(nextIdx);
+          if (staged.length === 0) {
+            els.snapNextLabel.textContent = `Snap 1st Photo: ${nextTmpl.label}`;
+          } else if (nextIdx < 4) {
+            els.snapNextLabel.textContent = `Snap ${nextTmpl.label} Next`;
+          } else {
+            els.snapNextLabel.textContent = "+ Snap Extra Detail Photo";
+          }
+        }
+
+        // Clothing tag nudge if >= 1 photo added but neither Brand/Size Tag (1) nor Care Tag (3) is filled
+        const hasTagPhoto = Boolean(state.staging.slots[1] || state.staging.slots[3]);
+        els.tagNudge.classList.toggle("hidden", !(isClothing && staged.length >= 1 && !hasTagPhoto));
+
+        // Generate CTA
+        if (staged.length === 0) {
+          els.btnGenerate.disabled = true;
+          els.btnGenerateText.textContent = "Add at least 1 photo to Generate";
+        } else {
+          els.btnGenerate.disabled = false;
+          els.btnGenerateText.textContent = `Generate Listings from ${staged.length} ${staged.length === 1 ? "Photo" : "Photos"}`;
+        }
+        els.btnClearStaged.classList.toggle("hidden", staged.length === 0);
       }
 
       // ---------------- 4:5 Canvas Cropper ----------------
@@ -783,24 +1159,25 @@
         els.cropZoomLabel.textContent = `${state.crop.zoom.toFixed(1)}×`;
       }
 
-      function resetCropState(img) {
+      function resetCropState(img, sourceUrl, slotIdx) {
         state.crop.img = img;
+        state.crop.sourceUrl = sourceUrl;
+        state.crop.targetSlot = slotIdx;
         state.crop.rotation = 0;
         state.crop.zoom = 1;
         state.crop.panX = 0;
         state.crop.panY = 0;
-        els.analyzeFallback.classList.add("hidden");
-        els.btnGenerateDemo.classList.add("hidden");
+        const tmpl = getSlotTemplate(slotIdx);
+        els.cropSlotBadge.textContent = `Framing: ${tmpl.label} · 4:5`;
         renderCropCanvas();
       }
 
-      function loadImageFile(file) {
+      function loadImageIntoCropper(file, slotIdx) {
         if (!file) return;
         const url = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
-          URL.revokeObjectURL(url);
-          resetCropState(img);
+          resetCropState(img, url, slotIdx);
           setView("snap");
           setSnapStage("crop");
         };
@@ -811,75 +1188,196 @@
         img.src = url;
       }
 
-      function loadDemoSampleImage() {
-        const sample = document.createElement("canvas");
-        sample.width = 1200;
-        sample.height = 1200;
-        const sctx = sample.getContext("2d");
-
-        // Warm minimalist wooden flat-lay background
-        const grad = sctx.createLinearGradient(0, 0, 1200, 1200);
-        grad.addColorStop(0, "#f1ede4");
-        grad.addColorStop(1, "#e2dccf");
-        sctx.fillStyle = grad;
-        sctx.fillRect(0, 0, 1200, 1200);
-
-        // Subtle studio shadow
-        sctx.fillStyle = "rgba(15, 23, 42, 0.08)";
-        sctx.fillRect(265, 210, 690, 810);
-
-        // Crisp folded/hung oatmeal linen shirt silhouette
-        sctx.fillStyle = "#faf8f4";
-        sctx.strokeStyle = "#cbc3b4";
-        sctx.lineWidth = 6;
-        sctx.beginPath();
-        sctx.moveTo(430, 220);
-        sctx.lineTo(770, 220);
-        sctx.lineTo(950, 360);
-        sctx.lineTo(860, 505);
-        sctx.lineTo(775, 440);
-        sctx.lineTo(775, 975);
-        sctx.lineTo(425, 975);
-        sctx.lineTo(425, 440);
-        sctx.lineTo(340, 505);
-        sctx.lineTo(250, 360);
-        sctx.closePath();
-        sctx.fill();
-        sctx.stroke();
-
-        // Collar & button placket
-        sctx.beginPath();
-        sctx.moveTo(495, 220);
-        sctx.lineTo(600, 325);
-        sctx.lineTo(705, 220);
-        sctx.moveTo(600, 325);
-        sctx.lineTo(600, 975);
-        sctx.stroke();
-
-        for (let y = 390; y <= 840; y += 90) {
-          sctx.fillStyle = "#a69c8a";
-          sctx.beginPath();
-          sctx.arc(600, y, 10, 0, Math.PI * 2);
-          sctx.fill();
+      function openCropperFromSlot(slotIdx) {
+        const slot = state.staging.slots[slotIdx];
+        if (!slot) return;
+        let url = slot.sourceUrl;
+        let createdTempUrl = false;
+        if (!url && slot.blob instanceof Blob) {
+          url = URL.createObjectURL(slot.blob);
+          createdTempUrl = true;
         }
-
-        // Woven neck tag
-        sctx.fillStyle = "#1e293b";
-        sctx.fillRect(550, 235, 100, 36);
-        sctx.fillStyle = "#f8fafc";
-        sctx.font = "bold 18px sans-serif";
-        sctx.textAlign = "center";
-        sctx.fillText("LINEN AU", 600, 260);
-
+        if (!url) return;
         const img = new Image();
         img.onload = () => {
-          resetCropState(img);
-          els.inputHint.value = "Country Road linen shirt, Size 10";
+          resetCropState(img, createdTempUrl ? url : slot.sourceUrl, slotIdx);
           setView("snap");
           setSnapStage("crop");
-          showToast("Sample item photo loaded");
         };
-        img.src = sample.toDataURL("image/jpeg", 0.92);
+        img.onerror = () => {
+          if (createdTempUrl) URL.revokeObjectURL(url);
+          showToast("Could not open photo for cropping.");
+        };
+        img.src = url;
+      }
+
+      function centerCropImageToBlob(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            const off = document.createElement("canvas");
+            off.width = OUTPUT_W;
+            off.height = OUTPUT_H;
+            const octx = off.getContext("2d");
+            const scale = Math.max(OUTPUT_W / img.naturalWidth, OUTPUT_H / img.naturalHeight);
+            octx.fillStyle = "#0f172a";
+            octx.fillRect(0, 0, OUTPUT_W, OUTPUT_H);
+            octx.save();
+            octx.translate(OUTPUT_W / 2, OUTPUT_H / 2);
+            octx.scale(scale, scale);
+            octx.imageSmoothingEnabled = true;
+            octx.imageSmoothingQuality = "high";
+            octx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+            octx.restore();
+            off.toBlob(
+              (blob) => {
+                if (blob) resolve({ blob, sourceUrl: url });
+                else {
+                  URL.revokeObjectURL(url);
+                  reject(new Error("Export failed"));
+                }
+              },
+              "image/jpeg",
+              0.88
+            );
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error("Unreadable image"));
+          };
+          img.src = url;
+        });
+      }
+
+      async function handleMultiLibraryFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f && f.type.startsWith("image/"));
+        if (!files.length) return;
+
+        if (files.length === 1) {
+          const nextIdx = findNextOpenSlotIndex();
+          const slotIdx = nextIdx !== -1 ? nextIdx : 0;
+          loadImageIntoCropper(files[0], slotIdx);
+          return;
+        }
+
+        let added = 0;
+        for (const file of files) {
+          const nextIdx = findNextOpenSlotIndex();
+          if (nextIdx === -1) break;
+          try {
+            const { blob, sourceUrl } = await centerCropImageToBlob(file);
+            const tmpl = getSlotTemplate(nextIdx);
+            state.staging.slots[nextIdx] = {
+              role: tmpl.role,
+              label: tmpl.label,
+              blob,
+              sourceUrl,
+            };
+            added += 1;
+          } catch (_) {}
+        }
+
+        renderCaptureChecklist();
+        if (added > 0) {
+          showToast(`Added ${added} photos — tap Crop on any photo to zoom into tags`);
+        }
+      }
+
+      function canvasToBlob(canvasEl, quality = 0.88) {
+        return new Promise((resolve, reject) => {
+          canvasEl.toBlob(
+            (blob) => (blob ? resolve(blob) : reject(new Error("Could not export 4:5 JPEG."))),
+            "image/jpeg",
+            quality
+          );
+        });
+      }
+
+      async function loadDemoSamplePhotos() {
+        clearStagingSlots();
+        state.staging.itemCategory = "clothing";
+
+        // 1. Sample Front Linen Shirt (4:5 1080x1350)
+        const c1 = document.createElement("canvas");
+        c1.width = OUTPUT_W;
+        c1.height = OUTPUT_H;
+        const g1 = c1.getContext("2d");
+        const bg1 = g1.createLinearGradient(0, 0, OUTPUT_W, OUTPUT_H);
+        bg1.addColorStop(0, "#f1ede4");
+        bg1.addColorStop(1, "#e2dccf");
+        g1.fillStyle = bg1;
+        g1.fillRect(0, 0, OUTPUT_W, OUTPUT_H);
+        g1.fillStyle = "rgba(15, 23, 42, 0.08)";
+        g1.fillRect(215, 210, 650, 930);
+        g1.fillStyle = "#faf8f4";
+        g1.strokeStyle = "#cbc3b4";
+        g1.lineWidth = 6;
+        g1.beginPath();
+        g1.moveTo(370, 220);
+        g1.lineTo(710, 220);
+        g1.lineTo(890, 380);
+        g1.lineTo(800, 535);
+        g1.lineTo(715, 465);
+        g1.lineTo(715, 1110);
+        g1.lineTo(365, 1110);
+        g1.lineTo(365, 465);
+        g1.lineTo(280, 535);
+        g1.lineTo(190, 380);
+        g1.closePath();
+        g1.fill();
+        g1.stroke();
+        g1.beginPath();
+        g1.moveTo(435, 220);
+        g1.lineTo(540, 330);
+        g1.lineTo(645, 220);
+        g1.moveTo(540, 330);
+        g1.lineTo(540, 1110);
+        g1.stroke();
+        for (let y = 410; y <= 980; y += 110) {
+          g1.fillStyle = "#a69c8a";
+          g1.beginPath();
+          g1.arc(540, y, 10, 0, Math.PI * 2);
+          g1.fill();
+        }
+        const blob1 = await canvasToBlob(c1);
+
+        // 2. Sample Close-up Brand & Size Tag (4:5 1080x1350)
+        const c2 = document.createElement("canvas");
+        c2.width = OUTPUT_W;
+        c2.height = OUTPUT_H;
+        const g2 = c2.getContext("2d");
+        g2.fillStyle = "#ede9df";
+        g2.fillRect(0, 0, OUTPUT_W, OUTPUT_H);
+        g2.fillStyle = "#ffffff";
+        g2.strokeStyle = "#cbd5e1";
+        g2.lineWidth = 6;
+        g2.fillRect(190, 290, 700, 770);
+        g2.strokeRect(190, 290, 700, 770);
+        g2.fillStyle = "#111111";
+        g2.fillRect(260, 360, 560, 110);
+        g2.fillStyle = "#ffffff";
+        g2.font = "bold 46px sans-serif";
+        g2.textAlign = "center";
+        g2.fillText("COUNTRY ROAD", 540, 432);
+        g2.fillStyle = "#0f172a";
+        g2.font = "bold 48px sans-serif";
+        g2.fillText("SIZE AU 10", 540, 610);
+        g2.fillStyle = "#475569";
+        g2.font = "600 34px sans-serif";
+        g2.fillText("100% PURE LINEN", 540, 710);
+        g2.font = "500 26px sans-serif";
+        g2.fillText("COLD GENTLE MACHINE WASH", 540, 810);
+        const blob2 = await canvasToBlob(c2);
+
+        const t0 = getSlotTemplate(0);
+        const t1 = getSlotTemplate(1);
+        state.staging.slots[0] = { role: t0.role, label: t0.label, blob: blob1, sourceUrl: c1.toDataURL("image/jpeg", 0.92) };
+        state.staging.slots[1] = { role: t1.role, label: t1.label, blob: blob2, sourceUrl: c2.toDataURL("image/jpeg", 0.92) };
+
+        setView("snap");
+        setSnapStage("capture");
+        showToast("Loaded sample shirt + brand tag photos");
       }
 
       // Mouse & Touch interactions for 4:5 cropper
@@ -889,9 +1387,7 @@
       }
 
       function touchDist(t1, t2) {
-        const dx = t1.clientX - t2.clientX;
-        const dy = t1.clientY - t2.clientY;
-        return Math.hypot(dx, dy);
+        return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
       }
 
       els.cropStage.addEventListener("mousedown", (e) => {
@@ -950,7 +1446,7 @@
           e.preventDefault();
           const dist = touchDist(e.touches[0], e.touches[1]);
           const nextZoom = state.crop.pinchStartZoom * (dist / state.crop.pinchStartDist);
-          state.crop.zoom = Math.min(3, Math.max(1, nextZoom));
+          state.crop.zoom = Math.min(4, Math.max(1, nextZoom));
           renderCropCanvas();
         }
       }, { passive: false });
@@ -985,40 +1481,68 @@
 
       els.btnResetCrop.addEventListener("click", () => {
         if (!state.crop.img) return;
-        resetCropState(state.crop.img);
+        resetCropState(state.crop.img, state.crop.sourceUrl, state.crop.targetSlot);
       });
 
-      function exportCroppedJpegBlob() {
-        return new Promise((resolve, reject) => {
-          els.cropCanvas.toBlob(
-            (blob) => {
-              if (blob) resolve(blob);
-              else reject(new Error("Could not export 4:5 JPEG."));
-            },
-            "image/jpeg",
-            0.88
-          );
-        });
-      }
+      els.btnCropCancel.addEventListener("click", () => {
+        const slotIdx = state.crop.targetSlot;
+        const existing = state.staging.slots[slotIdx];
+        if (state.crop.sourceUrl && state.crop.sourceUrl.startsWith("blob:") && (!existing || existing.sourceUrl !== state.crop.sourceUrl)) {
+          try { URL.revokeObjectURL(state.crop.sourceUrl); } catch (_) {}
+        }
+        setSnapStage("capture");
+      });
 
-      // ---------------- Analyze & Save Flow ----------------
-      function setGenerating(isLoading) {
+      els.btnApplyCrop.addEventListener("click", async () => {
+        if (!state.crop.img) return;
+        try {
+          const blob = await canvasToBlob(els.cropCanvas, 0.88);
+          const idx = state.crop.targetSlot;
+          const tmpl = getSlotTemplate(idx);
+          const prev = state.staging.slots[idx];
+          if (prev?.sourceUrl && prev.sourceUrl.startsWith("blob:") && prev.sourceUrl !== state.crop.sourceUrl) {
+            try { URL.revokeObjectURL(prev.sourceUrl); } catch (_) {}
+          }
+          state.staging.slots[idx] = {
+            role: tmpl.role,
+            label: tmpl.label,
+            blob,
+            sourceUrl: state.crop.sourceUrl,
+          };
+          setSnapStage("capture");
+          showToast(`${tmpl.label} saved (4:5)`);
+        } catch (err) {
+          showToast(err?.message || "Could not save cropped photo");
+        }
+      });
+
+      // ---------------- Analyze & Save Multi-Photo Flow ----------------
+      function setGenerating(isLoading, photoCount = 1) {
         els.btnGenerate.disabled = isLoading;
         els.btnGenerateDemo.disabled = isLoading;
         els.btnGenerateSpinner.classList.toggle("hidden", !isLoading);
-        els.btnGenerateText.textContent = isLoading ? "Writing Vinted & FB listings..." : "Generate Vinted & FB Listings";
+        els.btnGenerateText.textContent = isLoading
+          ? `Reading ${photoCount} ${photoCount === 1 ? "photo" : "photos"} & tags...`
+          : `Generate Listings from ${photoCount} ${photoCount === 1 ? "Photo" : "Photos"}`;
       }
 
       async function runAnalyze(forceDemo = false) {
-        if (!state.crop.img) return;
-        setGenerating(true);
+        const staged = getStagedPhotos();
+        if (!staged.length) return;
+        setGenerating(true, staged.length);
         els.analyzeFallback.classList.add("hidden");
         els.btnGenerateDemo.classList.add("hidden");
 
         try {
-          const blob = await exportCroppedJpegBlob();
           const form = new FormData();
-          form.append("image", blob, "clearout-item.jpg");
+          const labels = [];
+          staged.forEach((p, idx) => {
+            const tmpl = getSlotTemplate(p.idx);
+            labels.push(tmpl.label);
+            form.append("images", p.blob, `item-${idx + 1}-${tmpl.role}.jpg`);
+          });
+          form.append("photo_labels", JSON.stringify(labels));
+          form.append("item_category", state.staging.itemCategory);
           form.append("hint", els.inputHint.value.trim());
           form.append("suburb", els.inputSuburb.value.trim());
           if (forceDemo) {
@@ -1042,11 +1566,23 @@
           }
 
           const data = await res.json();
-          const newItem = {
-            id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `item-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
-            createdAt: Date.now(),
-            listed: false,
-            imageBlob: blob,
+          const existingId = state.staging.editingItemId;
+          const existingItem = existingId ? state.batch.find((x) => x.id === existingId) : null;
+
+          const photosPayload = staged.map((p) => {
+            const tmpl = getSlotTemplate(p.idx);
+            return { role: tmpl.role, label: tmpl.label, blob: p.blob };
+          });
+
+          const savedItem = {
+            id: existingItem
+              ? existingItem.id
+              : (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `item-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`),
+            createdAt: existingItem ? existingItem.createdAt : Date.now(),
+            listed: existingItem ? Boolean(existingItem.listed) : false,
+            itemCategory: state.staging.itemCategory,
+            photos: photosPayload,
+            imageBlob: photosPayload[0]?.blob || null,
             item_name: data.item_name,
             category_type: data.category_type,
             suggested_price_aud: data.suggested_price_aud,
@@ -1056,19 +1592,25 @@
             is_demo: Boolean(data.is_demo),
           };
 
-          await dbPutItem(newItem);
-          state.batch.unshift(newItem);
-          state.activeId = newItem.id;
+          await dbPutItem(savedItem);
+          if (existingItem) {
+            const idx = state.batch.findIndex((x) => x.id === existingItem.id);
+            state.batch[idx] = savedItem;
+          } else {
+            state.batch.unshift(savedItem);
+          }
+
+          state.activeId = savedItem.id;
           state.platform = "vinted";
-          els.inputHint.value = "";
+          clearStagingSlots();
           updateBatchCounters();
           setSnapStage("result");
-          showToast("Saved 4:5 photo & listings");
+          showToast(`Saved ${photosPayload.length} ${photosPayload.length === 1 ? "photo" : "photos"} & listings`);
         } catch (err) {
           els.analyzeErrorMsg.textContent = err?.message || "Network error while generating listing.";
           els.analyzeFallback.classList.remove("hidden");
         } finally {
-          setGenerating(false);
+          setGenerating(false, getStagedPhotos().length || 1);
         }
       }
 
@@ -1076,9 +1618,10 @@
       function renderResultChips(item) {
         const chips = state.platform === "vinted"
           ? [
-              ["Condition", item.vinted?.condition],
-              ["Size", item.vinted?.size],
               ["Brand", item.vinted?.brand],
+              ["Size", item.vinted?.size],
+              ["Material", item.vinted?.material],
+              ["Condition", item.vinted?.condition],
               ["Colour", item.vinted?.colour],
               ["AusPost", item.vinted?.parcel_size],
               ["Category", item.vinted?.category],
@@ -1116,32 +1659,49 @@
         }
 
         revokeManagedUrls();
-        if (item.imageBlob instanceof Blob) {
-          els.resultThumb.src = createManagedUrl(item.imageBlob);
-        } else {
-          els.resultThumb.removeAttribute("src");
-        }
+        const photos = normalizeItemPhotos(item);
+        els.resultGallery.innerHTML = "";
+        photos.forEach((p, idx) => {
+          const tile = document.createElement("div");
+          tile.className = "w-24 shrink-0 space-y-1";
+          const img = document.createElement("img");
+          img.src = createManagedUrl(p.blob);
+          img.alt = p.label || `Photo ${idx + 1}`;
+          img.className = "w-24 aspect-[4/5] rounded-xl object-cover border border-slate-200 bg-slate-100";
+          const cap = document.createElement("p");
+          cap.className = "text-[11px] font-medium text-slate-600 truncate text-center";
+          cap.textContent = `${idx + 1}. ${p.label || "Photo"}`;
+          tile.append(img, cap);
+          els.resultGallery.appendChild(tile);
+        });
 
         const activeListing = state.platform === "vinted" ? item.vinted : item.facebook;
         const activePrice = Number(activeListing?.price_aud || item.suggested_price_aud || 0);
 
         els.resultItemName.textContent = item.item_name || "Pre-loved Item";
         els.resultPriceBadge.textContent = `$${activePrice} AUD`;
+        els.resultPhotoBadge.textContent = `${photos.length} ${photos.length === 1 ? "photo" : "photos"}`;
         els.resultDemoBadge.classList.toggle("hidden", !item.is_demo);
         els.resultModelMeta.textContent = item.is_demo
-          ? "Sample preview (add OpenRouter key in .env for live vision)"
+          ? "Sample preview (add OpenRouter or DeepSeek key in .env for live vision)"
           : `Ready for Vinted AU & FB Marketplace · ${item.model_used || "AI Vision"}`;
 
-        // Listed toggle state
-        if (item.listed) {
-          els.btnToggleListed.className = "min-h-[48px] rounded-xl border border-emerald-300 bg-emerald-50 text-sm font-semibold text-emerald-800 hover:bg-emerald-100/70 active:scale-[0.985] transition flex items-center justify-center gap-1.5";
-          els.toggleListedLabel.textContent = "Listed \u2713";
+        if (photos.length > 1) {
+          els.savePhotoLabel.textContent = `Save All ${photos.length} Photos (4:5) to Camera Roll`;
+          els.savePhotoHint.innerHTML = 'On iPhone: tap <strong class="font-semibold text-slate-700">&ldquo;Save Images&rdquo;</strong> in the share sheet that opens';
         } else {
-          els.btnToggleListed.className = "min-h-[48px] rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.985] transition flex items-center justify-center gap-1.5";
-          els.toggleListedLabel.textContent = "Mark as Listed";
+          els.savePhotoLabel.textContent = "Save 4:5 Photo to Camera Roll";
+          els.savePhotoHint.innerHTML = 'On iPhone: tap <strong class="font-semibold text-slate-700">&ldquo;Save Image&rdquo;</strong> in the share sheet that opens';
         }
 
-        // Platform tabs
+        if (item.listed) {
+          els.btnToggleListed.className = "min-h-[48px] rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-800 hover:bg-emerald-100/70 active:scale-[0.985] transition flex items-center justify-center";
+          els.toggleListedLabel.textContent = "Listed \u2713";
+        } else {
+          els.btnToggleListed.className = "min-h-[48px] rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.985] transition flex items-center justify-center";
+          els.toggleListedLabel.textContent = "Mark Listed";
+        }
+
         const isVinted = state.platform === "vinted";
         els.subtabVinted.setAttribute("aria-selected", String(isVinted));
         els.subtabFacebook.setAttribute("aria-selected", String(!isVinted));
@@ -1182,32 +1742,35 @@
       els.fieldTitle.addEventListener("input", persistActiveFieldEdits);
       els.fieldDescription.addEventListener("input", persistActiveFieldEdits);
 
-      // ---------------- iOS Web Share API / Save Photo ----------------
-      function safeJpegFilename(itemName) {
-        const slug = String(itemName || "clearout-item")
+      // ---------------- iOS Web Share API / Save All Photos ----------------
+      function safeJpegSlug(text) {
+        return String(text || "item")
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-+|-+$/g, "")
-          .slice(0, 42);
-        return `clearout-${slug || "item"}-4x5.jpg`;
+          .slice(0, 34) || "item";
       }
 
-      async function savePhotoToCameraRoll(item) {
-        if (!item || !(item.imageBlob instanceof Blob)) {
-          showToast("Photo unavailable");
+      async function savePhotosToCameraRoll(item) {
+        const photos = normalizeItemPhotos(item || {});
+        if (!photos.length) {
+          showToast("Photos unavailable");
           return;
         }
-        const filename = safeJpegFilename(item.item_name);
-        const file = new File([item.imageBlob], filename, {
-          type: "image/jpeg",
-          lastModified: Date.now(),
+        const itemSlug = safeJpegSlug(item.item_name);
+        const files = photos.map((p, idx) => {
+          const roleSlug = safeJpegSlug(p.role || p.label || `photo-${idx + 1}`);
+          const filename = `clearout-${itemSlug}-${idx + 1}-${roleSlug}.jpg`;
+          return new File([p.blob], filename, {
+            type: "image/jpeg",
+            lastModified: Date.now(),
+          });
         });
 
         try {
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            // Pass ONLY { files: [file] } so iOS Safari cleanly shows "Save Image"
-            await navigator.share({ files: [file] });
-            showToast("Share sheet opened — tap Save Image");
+          if (navigator.canShare && navigator.canShare({ files })) {
+            await navigator.share({ files });
+            showToast(files.length > 1 ? "Share sheet opened — tap Save Images" : "Share sheet opened — tap Save Image");
             return;
           }
         } catch (err) {
@@ -1216,16 +1779,20 @@
           }
         }
 
-        // Desktop / fallback direct JPEG download
-        const url = URL.createObjectURL(item.imageBlob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast("4:5 JPEG saved!");
+        // Desktop / fallback sequential JPEG download
+        files.forEach((file, idx) => {
+          setTimeout(() => {
+            const url = URL.createObjectURL(file);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = file.name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }, idx * 180);
+        });
+        showToast(files.length > 1 ? `Saved ${files.length} 4:5 JPEGs!` : "4:5 JPEG saved!");
       }
 
       // ---------------- One-Tap Copy ----------------
@@ -1281,9 +1848,10 @@
 
         if (state.platform === "vinted" && item?.vinted) {
           const meta = [
-            item.vinted.condition ? `Condition: ${item.vinted.condition}` : "",
-            item.vinted.size ? `Size: ${item.vinted.size}` : "",
             item.vinted.brand ? `Brand: ${item.vinted.brand}` : "",
+            item.vinted.size ? `Size: ${item.vinted.size}` : "",
+            item.vinted.material ? `Fabric: ${item.vinted.material}` : "",
+            item.vinted.condition ? `Condition: ${item.vinted.condition}` : "",
           ].filter(Boolean);
           if (meta.length) lines.push(meta.join(" · "));
         } else if (item?.facebook) {
@@ -1302,6 +1870,7 @@
         els.batchList.innerHTML = "";
 
         for (const item of state.batch) {
+          const photos = normalizeItemPhotos(item);
           const card = document.createElement("article");
           card.className = "rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-3";
 
@@ -1311,8 +1880,8 @@
           const img = document.createElement("img");
           img.alt = item.item_name || "Saved clearout item";
           img.className = "w-16 aspect-[4/5] rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0";
-          if (item.imageBlob instanceof Blob) {
-            img.src = createManagedUrl(item.imageBlob);
+          if (photos[0]?.blob instanceof Blob) {
+            img.src = createManagedUrl(photos[0].blob);
           }
 
           const info = document.createElement("div");
@@ -1325,6 +1894,11 @@
           pricePill.className = "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white tabular-nums";
           pricePill.textContent = `$${item.vinted?.price_aud || item.suggested_price_aud} AUD`;
           badges.appendChild(pricePill);
+
+          const countPill = document.createElement("span");
+          countPill.className = "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 tabular-nums";
+          countPill.textContent = `${photos.length} ${photos.length === 1 ? "photo" : "photos"}`;
+          badges.appendChild(countPill);
 
           if (item.listed) {
             const listedPill = document.createElement("span");
@@ -1360,8 +1934,8 @@
           const saveBtn = document.createElement("button");
           saveBtn.type = "button";
           saveBtn.className = "min-h-[48px] rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 active:scale-[0.985] transition";
-          saveBtn.textContent = "Save Photo";
-          saveBtn.addEventListener("click", () => savePhotoToCameraRoll(item));
+          saveBtn.textContent = photos.length > 1 ? `Save (${photos.length})` : "Save Photo";
+          saveBtn.addEventListener("click", () => savePhotosToCameraRoll(item));
 
           const delBtn = document.createElement("button");
           delBtn.type = "button";
@@ -1394,25 +1968,83 @@
         setSnapStage("capture");
       });
 
-      els.btnSnapCamera.addEventListener("click", () => {
+      els.typeClothing.addEventListener("click", () => {
+        state.staging.itemCategory = "clothing";
+        renderCaptureChecklist();
+      });
+      els.typeHousehold.addEventListener("click", () => {
+        state.staging.itemCategory = "household";
+        renderCaptureChecklist();
+      });
+
+      els.btnSnapNextSlot.addEventListener("click", () => {
+        const nextIdx = findNextOpenSlotIndex();
+        if (nextIdx === -1) return;
+        state.staging.targetSlot = nextIdx;
         els.inputCamera.value = "";
         els.inputCamera.click();
       });
+
+      els.btnAddExtra.addEventListener("click", () => {
+        const extraIdx = !state.staging.slots[4] ? 4 : (!state.staging.slots[5] ? 5 : -1);
+        if (extraIdx === -1) return;
+        state.staging.targetSlot = extraIdx;
+        els.inputCamera.value = "";
+        els.inputCamera.click();
+      });
+
       els.btnPickLibrary.addEventListener("click", () => {
         els.inputLibrary.value = "";
         els.inputLibrary.click();
       });
 
-      els.inputCamera.addEventListener("change", (e) => loadImageFile(e.target.files?.[0]));
-      els.inputLibrary.addEventListener("change", (e) => loadImageFile(e.target.files?.[0]));
+      els.inputCamera.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (file) loadImageIntoCropper(file, state.staging.targetSlot);
+      });
+      els.inputLibrary.addEventListener("change", (e) => {
+        handleMultiLibraryFiles(e.target.files);
+      });
 
-      els.btnTryDemo.addEventListener("click", loadDemoSampleImage);
-      els.btnRetake.addEventListener("click", () => setSnapStage("capture"));
+      els.btnTryDemo.addEventListener("click", loadDemoSamplePhotos);
+      els.btnClearStaged.addEventListener("click", () => {
+        clearStagingSlots();
+        renderCaptureChecklist();
+        showToast("Cleared staged photos");
+      });
+
       els.btnGenerate.addEventListener("click", () => runAnalyze(false));
       els.btnGenerateDemo.addEventListener("click", () => runAnalyze(true));
 
+      els.btnEditPhotos.addEventListener("click", () => {
+        const item = getActiveItem();
+        if (!item) return;
+        clearStagingSlots();
+        state.staging.itemCategory = item.itemCategory || "clothing";
+        state.staging.editingItemId = item.id;
+        const tmpls = SLOT_TEMPLATES[state.staging.itemCategory] || SLOT_TEMPLATES.clothing;
+        const photos = normalizeItemPhotos(item);
+        photos.slice(0, MAX_PHOTOS).forEach((p) => {
+          let targetIdx = tmpls.findIndex((t) => t.role === p.role && !state.staging.slots[tmpls.indexOf(t)]);
+          if (targetIdx === -1) {
+            targetIdx = state.staging.slots.findIndex((s) => !s);
+          }
+          if (targetIdx !== -1) {
+            state.staging.slots[targetIdx] = {
+              role: p.role,
+              label: p.label,
+              blob: p.blob,
+              sourceUrl: null,
+            };
+          }
+        });
+        setView("snap");
+        setSnapStage("capture");
+      });
+
       els.btnSnapNext.addEventListener("click", () => {
         state.activeId = null;
+        clearStagingSlots();
         setSnapStage("capture");
       });
 
@@ -1428,7 +2060,7 @@
 
       els.btnSavePhoto.addEventListener("click", () => {
         const item = getActiveItem();
-        savePhotoToCameraRoll(item);
+        savePhotosToCameraRoll(item);
       });
 
       els.subtabVinted.addEventListener("click", () => {
@@ -1504,6 +2136,8 @@
           const savedSuburb = localStorage.getItem(SUBURB_STORAGE_KEY);
           if (savedSuburb) els.inputSuburb.value = savedSuburb;
         } catch (_) {}
+
+        renderCaptureChecklist();
 
         try {
           const healthRes = await fetch("/api/health", { cache: "no-store" });

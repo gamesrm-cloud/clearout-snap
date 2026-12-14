@@ -18,11 +18,12 @@ Get a permanent `https://` link you can open on your iPhone and add to your Home
 
 ## Key Features
 
-- **Phone-First 4:5 Cropper:** Touch drag, two-finger pinch-to-zoom, slider zoom, and 90° rotation with strict border clamping so your cropped `1080×1350` JPEG never has blank edges.
-- **Vinted Australia & FB Marketplace AI Copy:** Generates realistic AUD pricing, Vinted condition/parcel tiers (with Australia Post shipping sizing), and local Facebook Marketplace pick-up copy (`Cash or PayID on pick-up`) from a single photo.
-- **One-Tap iPhone Camera Roll Save:** Uses the iOS Web Share API (`navigator.share({ files: [file] })`) so tapping **Save 4:5 Photo to Camera Roll** opens the native share sheet with **Save Image**.
+- **Guided Multi-Photo & Tag Prompts:** Switch between **Clothing & Shoes** (`Front`, `Brand & Size Tag`, `Back`, `Fabric / Care Tag`, plus extras up to 6 photos) and **Household & Other** (`Main`, `Brand / Base Label`, `Second Angle`, `Close-up`) so AI reads your exact brand, AU size, and fabric labels automatically.
+- **Phone-First 4:5 Cropper (Up to 4× Tag Zoom):** Touch drag, two-finger pinch-to-zoom, 1×–4× slider zoom for tight clothing tags, and 90° rotation with strict border clamping (`1080×1350` JPEG).
+- **Vinted Australia & FB Marketplace AI Copy:** Generates realistic AUD pricing, Vinted condition/material/parcel tiers (with Australia Post shipping sizing), and local Facebook Marketplace pick-up copy (`Cash or PayID on pick-up`) across all item photos together.
+- **One-Tap iPhone Camera Roll Save (All Photos):** Uses the iOS Web Share API (`navigator.share({ files })`) so tapping **Save All Photos to Camera Roll** saves your full `4:5` photo set straight into Photos.
 - **One-Tap Copy & Instant Editing:** Copy full listing text, just the title, or just the description in one tap. Tweaks to price, title, or description save automatically.
-- **Zero Server Storage + Local IndexedDB Persistence:** The FastAPI backend is completely stateless—no database and no uploaded photos written to disk. Your cropped 4:5 JPEG `Blob`s and listings stay safely in your browser's **IndexedDB** even if you close Safari.
+- **Zero Server Storage + Local IndexedDB Persistence:** The FastAPI backend is completely stateless—no database and no uploaded photos written to disk. All cropped 4:5 JPEG `Blob`s and listings stay safely in your browser's **IndexedDB** even if you close Safari.
 
 ---
 
